@@ -85,6 +85,64 @@ fun PartnersServicesScreen(
     var sitterToBook by remember { mutableStateOf<BoardingSitter?>(null) }
     // Landing page: show the card grid until a service is picked.
     var showServiceGrid by remember { mutableStateOf(true) }
+    // Hoisted above the LazyColumn on purpose: state is never remembered inside a
+    // lazy content lambda.
+    var callbackTarget by remember { mutableStateOf<GroomingCenter?>(null) }
+
+    // Callback request. The partner's number stays private; the request travels as a
+    // normal support ticket, which the admin already reads in the Support tab.
+    val cbTarget = callbackTarget
+    if (cbTarget != null) {
+        // Captured as a non-null val so the button lambdas never touch a nullable.
+        val partner = cbTarget
+        AlertDialog(
+            onDismissRequest = { callbackTarget = null },
+            title = { Text("Request a callback") },
+            text = {
+                Column {
+                    Text(
+                        "The partner's number is private. Send a request and they will call you back.",
+                        fontSize = 13.sp
+                    )
+                    Text(
+                        partner.name,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                    Text(
+                        "We pass on the number linked to your account.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val auth = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+                    val reach = auth?.phoneNumber ?: auth?.email ?: ""
+                    onSubmitSupportTicket(
+                        "Callback",
+                        "Callback request: " + partner.name,
+                        "A customer asked for a callback from " + partner.name +
+                            " (" + maskPhone(partner.phone) + "). Please call them back.",
+                        reach,
+                        { ok ->
+                            onActionNotification(
+                                if (ok) "Callback requested. " + partner.name + " will call you shortly."
+                                else "Could not send the request. Please try again."
+                            )
+                        }
+                    )
+                    callbackTarget = null
+                }) { Text("Send request") }
+            },
+            dismissButton = {
+                TextButton(onClick = { callbackTarget = null }) { Text("Cancel") }
+            }
+        )
+    }
 
     LazyColumn(
         modifier = modifier
@@ -319,14 +377,7 @@ fun PartnersServicesScreen(
                     GroomingCenterCard(
                         center = center,
                         onBookClick = { onActionNotification("Booking appointment at ${center.name}") },
-                        onCallClick = {
-                            // The partner's full number is never shown to a customer.
-                            // The next step is a booking, and the salon calls back to confirm.
-                            onActionNotification(
-                                center.name + "  \u00B7  " + maskPhone(center.phone) +
-                                    "  \u2014  book the appointment and the salon will call you to confirm."
-                            )
-                        }
+                        onCallClick = { callbackTarget = center }
                     )
                 }
 
