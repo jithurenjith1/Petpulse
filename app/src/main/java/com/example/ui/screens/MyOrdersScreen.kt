@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import com.petpulse.app.ui.components.shareOrderReceiptPdf
 import com.petpulse.app.ui.components.shareOrderReceipt
 import android.content.Intent
 import android.net.Uri
@@ -212,7 +213,13 @@ fun MyOrdersScreen(
                                 dealerReviews = dealerReviews,
                                 onSubmitDealerReview = onSubmitDealerReview,
                                 onBuyAgain = { onBuyAgain(order) },
-                                onShareReceipt = { shareOrderReceipt(context, order) },
+                                onShareReceipt = {
+                                    // A PDF is what people forward and print. If the file
+                                    // cannot be written, fall back to the text receipt.
+                                    if (!shareOrderReceiptPdf(context, order)) {
+                                        shareOrderReceipt(context, order)
+                                    }
+                                },
                                 onRequestCancel = { pendingCancelOrder = order },
                                 onRequestDelete = { pendingDeleteOrder = order },
                                 onCallDealer = { phone ->
