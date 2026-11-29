@@ -118,6 +118,13 @@ fun WagmiyaHubScreen(
                     }
                     Spacer(Modifier.height(10.dp))
                 }
+                // Chat is planned, not built. It is shown as a dashed, non-interactive
+                // tile so nobody taps a feature that does not exist - the subtitle says
+                // what to use today instead.
+                if (group.title == "Help, fast") {
+                    ComingSoonChatTile()
+                    Spacer(Modifier.height(10.dp))
+                }
             }
         }
 
@@ -203,6 +210,59 @@ private fun HubTile(
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+/**
+ * A dashed, non-interactive tile for a feature that is planned but not built.
+ *
+ * It is deliberately NOT clickable: a working-looking button that does nothing reads
+ * as a bug, and on Play a feature that looks live but is not can be read as misleading.
+ */
+@Composable
+private fun ComingSoonChatTile() {
+    val outline = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        border = BorderStroke(1.5.dp, outline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("\uD83D\uDCAC", fontSize = 20.sp)
+            Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Chat",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = dim
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                        modifier = Modifier.padding(start = 8.dp)
+                    ) {
+                        Text(
+                            text = "COMING SOON",
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+                Text(
+                    text = "Until then, use Request callback on a partner card",
+                    fontSize = 11.sp,
+                    color = dim
+                )
+            }
         }
     }
 }
