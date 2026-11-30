@@ -1,5 +1,7 @@
 package com.petpulse.app.ui.screens
 
+import androidx.compose.ui.graphics.Color
+import com.petpulse.app.ui.components.CardPalette
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -145,7 +147,7 @@ fun WagmiyaHubScreen(
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.80f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = "💬", fontSize = 15.sp)
@@ -176,13 +178,18 @@ private fun HubTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Each tile takes its own accent from the shared palette, keyed off the enum name so
+    // a tile keeps the same colour everywhere. The wash is low-alpha, so it reads as a
+    // tint in light mode and stays legible in dark mode.
+    val accent = CardPalette.accentFor(item.name)
     Surface(
         modifier = modifier
             .height(96.dp)
+            .background(CardPalette.brushFor(item.name), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Box(
