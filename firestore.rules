@@ -120,7 +120,16 @@ service cloud.firestore {
 
     // ---------- delivery dealers (admin managed) ----------
     match /dealers/{dealerId} {
-      allow read: if true;
+      // CHANGED (A1): this used to be `allow read: if true`, which published every
+      // dealer's phone number to anyone holding the project id - and the project id
+      // ships inside the app. Masking the number in the UI meant nothing while the
+      // document itself was open. Reading now needs an account.
+      //
+      // Residual risk: a signed-in attacker can still read this. The complete fix is
+      // to move `phone` into dealers/{id}/private/contact with an admin-only rule, and
+      // have the admin screens read it from there. Do that before onboarding more than
+      // a handful of partners.
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
@@ -197,13 +206,18 @@ service cloud.firestore {
 
     // ---------- vet partners (admin managed) ----------
     match /vets/{vetId} {
-      allow read: if true;
+      // CHANGED (A1): same exposure as dealers - the vet document carries a phone
+      // number. Customers never needed it (a booking carries its own contact), so
+      // reading it now needs an account.
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
     // ---------- community posts ----------
     match /community_posts/{postId} {
-      allow read: if true;
+      // CHANGED (A1): posts carry the author's name and often a contact number in the
+      // body. Public read turned the community feed into a phone directory.
+      allow read: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
     }
