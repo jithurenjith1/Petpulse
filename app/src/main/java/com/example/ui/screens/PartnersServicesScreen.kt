@@ -248,7 +248,7 @@ fun PartnersServicesScreen(
                             color = Color(0xFF8A6D1C)
                         )
                         Text(
-                            "Appear at the top of grooming, boarding & vet searches. Plans from ₹999/month.",
+                            "Free during launch. Placement is first come, first served, and it costs nothing until we say otherwise in writing.",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1609,32 +1609,9 @@ fun FeaturedPlansDialog(
     onDismiss: () -> Unit,
     onSubscribe: (planName: String) -> Unit
 ) {
-    var selectedPlan by remember { mutableStateOf(1) }
-
-    val plans = listOf(
-        Triple("Basic", "₹999/month", listOf(
-            "Top placement in 1 category",
-            "Verified badge included",
-            "7-day visibility analytics",
-            "Standard listing support"
-        )),
-        Triple("Standard", "₹2,499/month", listOf(
-            "Top placement in 3 categories",
-            "Gold Featured ribbon",
-            "30-day analytics dashboard",
-            "Priority support",
-            "2x profile views (avg)"
-        )),
-        Triple("Premium", "₹4,999/month", listOf(
-            "#1 placement in all categories",
-            "Homepage banner spotlight",
-            "Unlimited analytics + export",
-            "Dedicated account manager",
-            "Promotional campaign monthly",
-            "Verified + Featured badges"
-        ))
-    )
-
+    // Free during launch. There is no price and no paid tier here on purpose: featured
+    // placement is first come, first served until the app has enough partners to make a
+    // paid slot worth anything. Paid placement will be offered later, in writing.
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.partners_get_featured)) },
@@ -1644,94 +1621,49 @@ fun FeaturedPlansDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    "Promote your business to the top of search results. Wagmiya users see featured partners first.",
+                    "Free during launch",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    "Listing and promotion cost nothing while we are launching in Kochi. " +
+                        "Placement is first come, first served, so the order partners appear in " +
+                        "is simply the order they joined.",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                plans.forEachIndexed { index, (name, price, features) ->
-                    val isSelected = selectedPlan == index
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { selectedPlan = index },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            width = if (isSelected) 2.dp else 1.dp,
-                            color = if (isSelected) Color(0xFFA87A1F) else MaterialTheme.colorScheme.outline
-                        )
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        Icons.Default.TrendingUp,
-                                        contentDescription = null,
-                                        tint = Color(0xFFA87A1F),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(name, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                    if (index == 1) {
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Surface(
-                                            shape = RoundedCornerShape(6.dp),
-                                            color = Color(0xFFA87A1F)
-                                        ) {
-                                            Text(
-                                                stringResource(R.string.partners_popular),
-                                                color = Color.Black,
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                                Text(
-                                    price,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
-                                    color = Color(0xFF8A6D1C)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            features.forEach { feature ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = Color(0xFF4CAF50),
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Text(feature, fontSize = 11.sp)
-                                }
-                                Spacer(modifier = Modifier.height(2.dp))
-                            }
-                        }
-                    }
+                Text("What you get", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                listOf(
+                    "A listing under your service, visible to pet parents nearby",
+                    "The Verified badge once your documents are checked",
+                    "Reviews from customers who completed a booking, and only them",
+                    "A callback request instead of a public phone number"
+                ).forEach { line ->
+                    Text("\u2022  " + line, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
+                Text("What we do not do", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                listOf(
+                    "We do not guarantee orders, calls or footfall",
+                    "There is no homepage banner and no paid ranking today",
+                    "We never charge without a signed one-page rate agreement"
+                ).forEach { line ->
+                    Text("\u2022  " + line, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    "Paid placement will be offered later, and only after both sides agree it in writing.",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         },
         confirmButton = {
-            Button(
-                onClick = { onSubscribe(plans[selectedPlan].first) },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFA87A1F))
-            ) {
-                Text("Request: ${plans[selectedPlan].first}", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            TextButton(onClick = { onSubscribe("Free launch listing") }) {
+                Text("Request a listing review")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.partners_cancel)) }
+            TextButton(onClick = onDismiss) { Text("Close") }
         }
     )
 }
