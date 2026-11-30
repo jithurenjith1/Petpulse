@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import com.petpulse.app.ui.components.CardPalette
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -83,6 +85,9 @@ fun ServiceHubGrid(
                 pair.forEach { item ->
                     HubCard(
                         item = item,
+                        // Colour is keyed off the id, not the position, so the same
+                        // service keeps the same colour on every screen.
+                        accentIndex = item.id.hashCode(),
                         selected = item.id == selectedId,
                         onClick = { onSelect(item.id) },
                         modifier = Modifier.weight(1f)
@@ -100,18 +105,19 @@ fun ServiceHubGrid(
 @Composable
 private fun HubCard(
     item: HubItem,
+    accentIndex: Int = 0,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = CardPalette.accent(accentIndex)
     Surface(
         modifier = modifier
             .height(104.dp)
+            .background(CardPalette.brush(accentIndex), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = if (selected) accent.copy(alpha = 0.10f)
-                else MaterialTheme.colorScheme.surface,
+        color = Color.Transparent,
         border = BorderStroke(
             1.dp,
             if (selected) accent else MaterialTheme.colorScheme.outlineVariant
@@ -127,7 +133,7 @@ private fun HubCard(
                 modifier = Modifier
                     .size(34.dp)
                     .background(
-                        color = accent.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.80f),
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center
