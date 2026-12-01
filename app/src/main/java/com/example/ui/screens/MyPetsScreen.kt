@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.res.stringResource
 import com.petpulse.app.R
 
@@ -505,6 +506,9 @@ fun MyPetsScreen(
                         }
                     }
                 )
+                // A tracker for meals and play sessions is planned but not built. Shown as
+                // a dashed, non-interactive tile so nobody taps a feature that does not exist.
+                FoodPlayTrackerSoonTile()
             } else {
                 val icon = when (selectedSubmenu) {
                     PetDetailSubmenu.CERTIFICATE -> "\uD83D\uDCDC"
@@ -2173,3 +2177,58 @@ private fun HealthToolRow(
  * insurer or payment flow is introduced.
  */
 
+/**
+ * "Food & play tracker" placeholder.
+ *
+ * Deliberately not clickable: a button that does nothing reads as a bug, and on Play a
+ * feature that looks live but is not can be read as misleading. The subtitle says what
+ * to use today instead.
+ */
+@Composable
+private fun FoodPlayTrackerSoonTile() {
+    val outline = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        border = BorderStroke(1.5.dp, outline),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("\uD83C\uDF7E", fontSize = 20.sp)
+            Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Food & play tracker",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = dim
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                        modifier = Modifier.padding(start = 8.dp)
+                    ) {
+                        Text(
+                            text = "COMING SOON",
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+                Text(
+                    text = "Until then, log meals and play under Food & play",
+                    fontSize = 11.sp,
+                    color = dim
+                )
+            }
+        }
+    }
+}
