@@ -242,7 +242,10 @@ data class GroomingCenter(
     val startingPrice: String,
     val phone: String,
     val isFeaturedPartner: Boolean = true,
-    val verified: Boolean = true,
+    // Defaults to false: a partner is only verified after an admin has actually
+    // checked the documents. Firestore reads already fall back to false, but a
+    // locally built object used to claim verification it had not earned.
+    val verified: Boolean = false,
     val verificationId: String = ""
 )
 
@@ -265,7 +268,10 @@ data class BoardingSitter(
     val rating: Double = 0.0,
     val priceEstimate: String,
     val features: List<String>,
-    val verified: Boolean = true,
+    // Defaults to false: a partner is only verified after an admin has actually
+    // checked the documents. Firestore reads already fall back to false, but a
+    // locally built object used to claim verification it had not earned.
+    val verified: Boolean = false,
     val photoUris: List<String> = emptyList(),
     val timeSlots: List<String> = emptyList(),
     // Cloudinary URLs of the place photos (empty = fall back to photoUris).
