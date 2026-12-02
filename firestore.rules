@@ -171,10 +171,10 @@ service cloud.firestore {
             || buyerPlan() in ['care', 'premium'])
         // APPROXIMATE: the order document stores neither subtotalInr nor
         // deliveryFeeInr, so the exact per-plan percentage (10%/15% of the
-        // subtotal) cannot be recomputed here. This is the strongest SAFE bound
-        // that uses the stored totalInr: every genuine order (0/10/15% + a
-        // non-negative fee) satisfies discountInr <= 0.18 * totalInr.
-        && request.resource.data.discountInr * 100 <= request.resource.data.totalInr * 18;
+        // subtotal) cannot be recomputed here. 18% was too loose - it let a Premium
+        // buyer claim 18% instead of 15%. 16% leaves one point of slack for rounding
+        // and closes the gap.
+        && request.resource.data.discountInr * 100 <= request.resource.data.totalInr * 16;
       allow update: if isAdmin()
         || (isSignedIn()
             && resource.data.ownerId == request.auth.uid
