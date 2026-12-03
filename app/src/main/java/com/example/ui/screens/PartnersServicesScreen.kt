@@ -88,6 +88,9 @@ fun PartnersServicesScreen(
     // Hoisted above the LazyColumn on purpose: state is never remembered inside a
     // lazy content lambda.
     var callbackTarget by remember { mutableStateOf<GroomingCenter?>(null) }
+    // Pet taxi / ambulance request. Submits a normal support ticket so the admin sees
+    // it in the Support tab - no new collection, no server work.
+    var showTransportDialog by remember { mutableStateOf(false) }
 
     // Callback request. The partner's number stays private; the request travels as a
     // normal support ticket, which the admin already reads in the Support tab.
@@ -140,6 +143,51 @@ fun PartnersServicesScreen(
             },
             dismissButton = {
                 TextButton(onClick = { callbackTarget = null }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showTransportDialog) {
+        AlertDialog(
+            onDismissRequest = { showTransportDialog = false },
+            title = { Text("Pet taxi / ambulance") },
+            text = {
+                Column {
+                    Text(
+                        "Tell us where to pick up and where to go. We call you back to " +
+                            "confirm the vehicle and the fare before anything is booked.",
+                        fontSize = 13.sp
+                    )
+                    Text(
+                        "For an animal in immediate danger, call 112 first.",
+                        fontSize = 12.sp,
+                        color = Color(0xFFBF360C),
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val auth = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+                    val reach = auth?.phoneNumber ?: auth?.email ?: ""
+                    onSubmitSupportTicket(
+                        "Pet transport",
+                        "Pet taxi request",
+                        "A customer asked for pet transport. Call them back to confirm the " +
+                            "pickup, the destination and the fare.",
+                        reach,
+                        { ok ->
+                            onActionNotification(
+                                if (ok) "Request sent. We will call you to confirm the ride."
+                                else "Could not send the request. Please try again."
+                            )
+                        }
+                    )
+                    showTransportDialog = false
+                }) { Text("Request a ride") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTransportDialog = false }) { Text("Cancel") }
             }
         )
     }
@@ -284,13 +332,21 @@ fun PartnersServicesScreen(
                         HubItem(PartnerSubTab.SALE_AND_ADOPTION.name, "\uD83D\uDC3E", "Adopt / sell", "Pet listings"),
                         HubItem(PartnerSubTab.FOOD_SUBSCRIPTION.name, "\uD83D\uDCE6", "Subscriptions", "Repeat food orders"),
                         HubItem(PartnerSubTab.SUPPORT.name, "\uD83C\uDD98", "Help & rescue", "Support & rescues"),
-                        HubItem(PartnerSubTab.NEWS_AND_EVENTS.name, "\uD83D\uDCF0", "What's new", "News & events")
+                        HubItem(PartnerSubTab.NEWS_AND_EVENTS.name, "\uD83D\uDCF0", "What's new", "News & events"),
+                        HubItem("PET_TRANSPORT", "\uD83D\uDE95", "Pet taxi", "Ambulance & rides"),
+                        HubItem("PET_PHOTOGRAPHY", "\uD83D\uDCF7", "Photography", "Coming soon"),
+                        HubItem("MICROCHIPPING", "\uD83D\uDD16", "Microchipping", "Coming soon")
                     ),
+                    soonIds = setOf("PET_PHOTOGRAPHY", "MICROCHIPPING"),
                     selectedId = currentSubTab.name,
                     onSelect = { id ->
-                        PartnerSubTab.values().firstOrNull { it.name == id }?.let { picked ->
-                            onSelectSubTab(picked)
-                            showServiceGrid = false
+                        if (id == "PET_TRANSPORT") {
+                            showTransportDialog = true
+                        } else {
+                            PartnerSubTab.values().firstOrNull { it.name == id }?.let { picked ->
+                                onSelectSubTab(picked)
+                                showServiceGrid = false
+                            }
                         }
                     }
                 )

@@ -52,7 +52,10 @@ fun ServiceHubGrid(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
     header: String? = null,
-    helper: String? = null
+    helper: String? = null,
+    // Ids that are shown but not openable: a dashed, dimmed card that does nothing when
+    // tapped. Used for features that are planned but not built.
+    soonIds: Set<String> = emptySet()
 ) {
     Column(
         modifier = modifier
@@ -64,7 +67,7 @@ fun ServiceHubGrid(
                 text = header,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (soon) 0.55f else 1f)
             )
             Spacer(Modifier.height(2.dp))
         }
@@ -88,6 +91,7 @@ fun ServiceHubGrid(
                         // Colour is keyed off the id, not the position, so the same
                         // service keeps the same colour on every screen.
                         accentIndex = item.id.hashCode(),
+                        soon = item.id in soonIds,
                         selected = item.id == selectedId,
                         onClick = { onSelect(item.id) },
                         modifier = Modifier.weight(1f)
@@ -106,6 +110,7 @@ fun ServiceHubGrid(
 private fun HubCard(
     item: HubItem,
     accentIndex: Int = 0,
+    soon: Boolean = false,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -115,7 +120,7 @@ private fun HubCard(
         modifier = modifier
             .height(104.dp)
             .background(CardPalette.brush(accentIndex), RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
+            .then(if (soon) Modifier else Modifier.clickable(onClick = onClick)),
         shape = RoundedCornerShape(16.dp),
         color = Color.Transparent,
         border = BorderStroke(
