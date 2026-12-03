@@ -67,7 +67,7 @@ fun ServiceHubGrid(
                 text = header,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (soon) 0.55f else 1f)
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(2.dp))
         }
@@ -152,7 +152,7 @@ private fun HubCard(
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (soon) 0.55f else 1f)
             )
             Spacer(Modifier.height(2.dp))
             Text(
