@@ -354,6 +354,11 @@ class FirestoreCommerceRepository(private val appContext: Context) {
         items: List<OrderItemSnap>,
         totalInr: Double,
         discountInr: Double = 0.0,
+        // The pre-discount, pre-delivery value of the basket. Stored so the rules can
+        // check that the discount is a sane fraction of what was actually bought,
+        // instead of only a fraction of the final total (which a crafted client could
+        // set to 1 rupee).
+        subtotalInr: Double = 0.0,
         customerName: String,
         customerPhone: String,
         address: String,
@@ -370,6 +375,7 @@ class FirestoreCommerceRepository(private val appContext: Context) {
                 "items" to items.map { mapOf("name" to it.name, "price" to it.priceInr, "qty" to it.quantity) },
                 "totalInr" to totalInr,
                 "discountInr" to discountInr,
+                "subtotalInr" to if (subtotalInr > 0.0) subtotalInr else totalInr + discountInr,
                 "customerName" to customerName,
                 "customerPhone" to customerPhone,
                 "address" to address,

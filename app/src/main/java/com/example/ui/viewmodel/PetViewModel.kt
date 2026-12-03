@@ -1135,6 +1135,7 @@ class PetViewModel(application: Application) : AndroidViewModel(application) {
                     items = items.map { OrderItemSnap(it.title, it.priceInr, it.quantity) },
                     totalInr = total,
                     discountInr = discountAmount,
+                    subtotalInr = total + discountAmount,
                     customerName = newOrder.customerName,
                     customerPhone = newOrder.customerPhone,
                     address = newOrder.deliveryAddress,

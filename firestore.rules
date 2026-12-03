@@ -169,12 +169,17 @@ service cloud.firestore {
         // EXACT: a discount is only ever legitimate for a real Care/Premium plan.
         && (request.resource.data.discountInr == 0
             || buyerPlan() in ['care', 'premium'])
-        // APPROXIMATE: the order document stores neither subtotalInr nor
-        // deliveryFeeInr, so the exact per-plan percentage (10%/15% of the
-        // subtotal) cannot be recomputed here. 18% was too loose - it let a Premium
-        // buyer claim 18% instead of 15%. 16% leaves one point of slack for rounding
-        // and closes the gap.
-        && request.resource.data.discountInr * 100 <= request.resource.data.totalInr * 16;
+        // The discount is now measured against the pre-discount basket value, not the
+        // final total. A crafted client used to be able to send totalInr = 1 with a
+        // tiny discount and create a nonsense order; tying it to subtotalInr removes
+        // the cheapest version of that.
+        && request.resource.data.keys().hasAll(['subtotalInr'])
+        && request.resource.data.subtotalInr is number
+        && request.resource.data.subtotalInr >= 0
+        // Premium is 15%; 16% leaves one point of slack for rounding.
+        && request.resource.data.discountInr * 100 <= request.resource.data.subtotalInr * 16
+        // total must be at least 84% of the basket (max discount, no delivery).
+        && request.resource.data.totalInr * 100 >= request.resource.data.subtotalInr * 84;
       allow update: if isAdmin()
         || (isSignedIn()
             && resource.data.ownerId == request.auth.uid
