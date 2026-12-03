@@ -39,6 +39,7 @@ import com.petpulse.app.ui.screens.WagmiyaHubScreen
 import com.petpulse.app.ui.screens.WagmiyaHubItem
 import com.petpulse.app.ui.components.LoadingBar
 import com.petpulse.app.ui.components.OfflineBanner
+import com.petpulse.app.ui.components.SlowConnectionBanner
 import com.petpulse.app.ui.screens.MapScreen
 import com.petpulse.app.ui.screens.RealSosScreen
 import com.petpulse.app.ui.screens.PetInsuranceScreen
@@ -323,6 +324,7 @@ val appCtx = LocalContext.current
         ) {
             // Global connectivity banner — appears on every screen while offline.
             OfflineBanner()
+            SlowConnectionBanner()
             // Thin progress bar while listeners are still fetching their first snapshot.
             LoadingBar()
             // Pet selector row — shown ONLY in My Pet section
