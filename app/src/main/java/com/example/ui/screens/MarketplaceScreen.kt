@@ -236,13 +236,23 @@ fun MarketplaceScreen(
                             HubItem(MarketplaceCategory.PET_LISTINGS.name, "\uD83D\uDC3E", "Pets", "Sale & adoption"),
                             HubItem(MarketplaceCategory.FOOD.name, "\uD83C\uDF56", "Food", "Food & treats"),
                             HubItem(MarketplaceCategory.MEDICINES.name, "\uD83D\uDC8A", "Medicines", "Rx & supplements"),
-                            HubItem(MarketplaceCategory.ACCESSORIES.name, "\uD83D\uDECD\uFE0F", "Accessories", "Collars & toys")
+                            HubItem(MarketplaceCategory.ACCESSORIES.name, "\uD83D\uDECD\uFE0F", "Accessories", "Collars & toys"),
+                            // Supplements are already a FOOD sub-filter, so this card is a
+                            // shortcut: it opens Food with the Supplements filter applied.
+                            // No new category, no new screen, nothing to maintain twice.
+                            HubItem("SUPPLEMENTS", "\uD83C\uDF3F", "Supplements", "Vitamins & boosters")
                         ),
                         selectedId = currentCategory.name,
                         onSelect = { id ->
-                            MarketplaceCategory.values().firstOrNull { it.name == id }?.let { picked ->
-                                onSelectCategory(picked)
+                            if (id == "SUPPLEMENTS") {
+                                onSelectCategory(MarketplaceCategory.FOOD)
+                                onSelectFoodKind("Supplements")
                                 showMarketGrid = false
+                            } else {
+                                MarketplaceCategory.values().firstOrNull { it.name == id }?.let { picked ->
+                                    onSelectCategory(picked)
+                                    showMarketGrid = false
+                                }
                             }
                         }
                     )
