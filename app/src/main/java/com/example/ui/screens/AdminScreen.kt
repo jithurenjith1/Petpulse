@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import android.util.Log
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -2547,8 +2548,42 @@ private fun SupportTicketsAdminTab(tickets: List<SupportTicket>, onDelete: (Stri
                     if (t.contact.isNotBlank()) {
                         Text("Contact: ${t.contact}", fontSize = 12.sp, color = Color(0xFF1976D2))
                     }
-                    TextButton(onClick = { onDelete(t.id) }) {
-                        Text("Delete ticket", fontSize = 12.sp, color = Color(0xFFD32F2F))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // One tap instead of copying the contact by hand. A phone number
+                        // opens the dialler; an email opens the mail app. Old tickets that
+                        // captured an email still get a usable action.
+                        val ctx = LocalContext.current
+                        if (t.contact.isNotBlank()) {
+                            val digits = t.contact.filter { it.isDigit() }
+                            if (digits.length >= 10) {
+                                TextButton(onClick = {
+                                    try {
+                                        ctx.startActivity(
+                                            Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + digits.takeLast(10)))
+                                        )
+                                    } catch (e: Exception) {
+                                        Log.e("Wagmiya/Admin", "dial failed", e)
+                                    }
+                                }) {
+                                    Text("Call", fontSize = 12.sp, color = Color(0xFF1976D2))
+                                }
+                            } else if (t.contact.contains("@")) {
+                                TextButton(onClick = {
+                                    try {
+                                        ctx.startActivity(
+                                            Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + t.contact))
+                                        )
+                                    } catch (e: Exception) {
+                                        Log.e("Wagmiya/Admin", "mail failed", e)
+                                    }
+                                }) {
+                                    Text("Email", fontSize = 12.sp, color = Color(0xFF1976D2))
+                                }
+                            }
+                        }
+                        TextButton(onClick = { onDelete(t.id) }) {
+                            Text("Delete ticket", fontSize = 12.sp, color = Color(0xFFD32F2F))
+                        }
                     }
                 }
             }
