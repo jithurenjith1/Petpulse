@@ -358,7 +358,9 @@ fun PartnersServicesScreen(
                         HubItem(PartnerSubTab.SALE_AND_ADOPTION.name, "\uD83D\uDC3E", "Adopt / sell", "Pet listings"),
                         HubItem(PartnerSubTab.FOOD_SUBSCRIPTION.name, "\uD83D\uDCE6", "Subscriptions", "Repeat food orders"),
                         HubItem(PartnerSubTab.SUPPORT.name, "\uD83C\uDD98", "Help & rescue", "Support & rescues"),
-                        HubItem(PartnerSubTab.NEWS_AND_EVENTS.name, "\uD83D\uDCF0", "What's new", "News & events"),
+                        // "What's new" is deliberately NOT here. It lives in the Wagmiya hub,
+                        // which is the one home for things that are not a bookable service.
+                        // Two entry points for one screen is what made the app feel crowded.
                         HubItem("PET_TRANSPORT", "\uD83D\uDE95", "Pet taxi", "Ambulance & rides"),
                         HubItem("PET_PHOTOGRAPHY", "\uD83D\uDCF7", "Photography", "Coming soon"),
                         HubItem("MICROCHIPPING", "\uD83D\uDD16", "Microchipping", "Coming soon")
