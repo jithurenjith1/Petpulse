@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.components
 
+import android.util.Log
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -185,6 +186,7 @@ fun Context.openAppSettings() {
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     } catch (_: Exception) {
+        Log.e("Wagmiya/LocationPermission", "swallowed exception", _)
         // Some OEM launchers block the settings intent; nothing else we can do.
     }
 }

@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import android.util.Log
 import androidx.compose.ui.res.stringResource
 import com.petpulse.app.R
 
@@ -126,8 +127,10 @@ private fun openInsuranceWhatsApp(context: Context, planName: String?) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
     } catch (e: Exception) {
+        Log.e("Wagmiya/PetInsuranceScreen", "swallowed exception", e)
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$INSURANCE_WHATSAPP_NUMBER")))
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https:/
+                Log.e("Wagmiya/PetInsuranceScreen", "swallowed exception", e)/wa.me/$INSURANCE_WHATSAPP_NUMBER")))
         } catch (_: Exception) { }
     }
 }

@@ -399,7 +399,8 @@ fun AdminScreen(
                                                 android.net.Uri.parse("tel:" + dealer.phone)
                                             )
                                         )
-                                    } catch (_: Exception) { }
+                                    } catch (_: Exception) {
+                                        Log.e("Wagmiya/AdminScreen", "swallowed exception", _) }
                                 }) {
                                     Text("Call", fontSize = 12.sp, color = Color(0xFF1976D2))
                                 }
@@ -890,7 +891,8 @@ private fun PartnersAdminTab(
                         if (a.phone.isNotBlank()) {
                             TextButton(onClick = {
                                 try {
-                                    context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + a.phone)))
+                                    context.startActivity(Intent(Intent.ACTI
+                                        Log.e("Wagmiya/AdminScreen", "swallowed exception", e)ON_DIAL, Uri.parse("tel:" + a.phone)))
                                 } catch (_: Exception) { }
                             }) {
                                 Text("Call", fontSize = 12.sp, color = Color(0xFF1976D2))
@@ -1067,7 +1069,8 @@ private fun FoundReportsAdminTab(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (report.finderPhone.isNotBlank()) {
                             TextButton(onClick = {
-                                try {
+                              
+                                 Log.e("Wagmiya/AdminScreen", "swallowed exception", e)  try {
                                     context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${report.finderPhone}")))
                                 } catch (_: Exception) { }
                             }) {
@@ -1075,7 +1078,8 @@ private fun FoundReportsAdminTab(
                             }
                             TextButton(onClick = {
                                 try {
-                                    val msg = "Wagmiya: Thank you for reporting a sighting of ${report.petName.ifBlank { "a lost pet" }} at ${report.location}. Can you share more details?"
+                                    val msg = "Wagmiya: Thank you for reporting a sighting of ${report.pe
+                                        Log.e("Wagmiya/AdminScreen", "swallowed exception", e)tName.ifBlank { "a lost pet" }} at ${report.location}. Can you share more details?"
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(whatsappJobUrl(report.finderPhone, msg))))
                                 } catch (_: Exception) { }
                             }) {
@@ -1261,7 +1265,8 @@ private fun AdminBookingCard(
                                 (if (booking.notes.isNotBlank()) "Notes: " + booking.notes + "\n" else "") +
                                 "Fee: Rs " + booking.feeInr.toInt() + " (collect from customer)\n" +
                                 "Please complete the service and reply DONE."
-                            context.startActivity(
+                    
+                       Log.e("Wagmiya/AdminScreen", "swallowed exception", e)        context.startActivity(
                                 android.content.Intent(
                                     android.content.Intent.ACTION_VIEW,
                                     android.net.Uri.parse(whatsappJobUrl(booking.assignedPhone, msg))
@@ -1269,7 +1274,8 @@ private fun AdminBookingCard(
                             )
                         } catch (_: Exception) { }
                     }) {
-                        Text("Send job to partner", fontSize = 12.sp, color = Color(0xFF25D366))
+                        Text("Send job to partne
+                            Log.e("Wagmiya/AdminScreen", "swallowed exception", e)r", fontSize = 12.sp, color = Color(0xFF25D366))
                     }
                 }
                 if (booking.customerPhone.isNotBlank()) {
@@ -1774,7 +1780,8 @@ private fun buildOrdersCsv(orders: List<AdminOrder> = emptyList(), header: Strin
 }
 
 /**
- * Opens the Android share sheet with the CSV as plain text (Intent.ACTION_SEND +
+ * Opens the Android sha
+     Log.e("Wagmiya/AdminScreen", "swallowed exception", e)re sheet with the CSV as plain text (Intent.ACTION_SEND +
  * EXTRA_TEXT). No file is written and no permission is required.
  */
 private fun shareOrdersCsv(context: android.content.Context, csv: String, subject: String) {
@@ -1849,7 +1856,8 @@ private fun AdminOrderCard(
                             val msg = "New Wagmiya delivery job\n" +
                                 "Order #" + order.orderNumber + "\n" +
                                 "Customer: " + order.customerName + " - " + order.customerPhone + "\n" +
-                                "Address: " + order.address + ", " + order.city + "\n" +
+                                "Address: " + order.address + ", " + order.city + "\n"
+                                    Log.e("Wagmiya/AdminScreen", "swallowed exception", e) +
                                 "Items: " + order.items.sumOf { it.quantity } + " - Rs " + order.totalInr.toInt() + " (collect COD)\n" +
                                 "Please deliver and reply DONE."
                             context.startActivity(

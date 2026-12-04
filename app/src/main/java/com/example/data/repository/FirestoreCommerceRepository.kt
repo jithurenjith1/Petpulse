@@ -156,6 +156,7 @@ class FirestoreCommerceRepository(private val appContext: Context) {
             ).await()
             Result.success(Unit)
         } catch (e: Exception) {
+            Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)
             Result.failure(e)
         }
     }
@@ -219,7 +220,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
     }
 
     suspend fun deleteProduct(id: String): Result<Unit> = try {
-        db.collection("products").document(id).delete().await()
+        db.collection("products").docu
+            Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)ment(id).delete().await()
         Result.success(Unit)
     } catch (e: Exception) {
         Result.failure(e)
@@ -265,7 +267,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
         }
     }
 
-    suspend fun deleteDealer(id: String): Result<Unit> = try {
+    suspend fun d
+        Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)eleteDealer(id: String): Result<Unit> = try {
         db.collection("dealers").document(id).delete().await()
         Result.success(Unit)
     } catch (e: Exception) {
@@ -394,10 +397,12 @@ class FirestoreCommerceRepository(private val appContext: Context) {
         }
     }
 
-    suspend fun assignDealer(orderId: String, dealer: Dealer): Result<Unit> = try {
+    suspend fun assignDealer(orderId: String, dealer: Dealer): Result<Unit
+        Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)> = try {
         db.collection("orders").document(orderId).update(
             mapOf("status" to "ASSIGNED", "dealerName" to dealer.name, "dealerPhone" to dealer.phone)
-        ).await()
+        ).awai
+            Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)t()
         Result.success(Unit)
     } catch (e: Exception) {
         Result.failure(e)
@@ -569,9 +574,11 @@ class FirestoreCommerceRepository(private val appContext: Context) {
         }
     }
 
-    /** Admin assigns a doctor/trainer → booking becomes CONFIRMED with contact details. */
+    /** Admin a
+        Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)ssigns a doctor/trainer → booking becomes CONFIRMED with contact details. */
     suspend fun assignBooking(bookingId: String, name: String, phone: String): Result<Unit> = try {
-        db.collection("bookings").document(bookingId).update(
+        db.coll
+            Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)ection("bookings").document(bookingId).update(
             mapOf("status" to "CONFIRMED", "assignedName" to name, "assignedPhone" to phone)
         ).await()
         Result.success(Unit)
@@ -581,7 +588,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
 
     suspend fun updateBookingStatus(bookingId: String, status: String): Result<Unit> = try {
         db.collection("bookings").document(bookingId).update("status", status).await()
-        Result.success(Unit)
+        Resu
+            Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)lt.success(Unit)
     } catch (e: Exception) {
         Result.failure(e)
     }
@@ -677,10 +685,12 @@ class FirestoreCommerceRepository(private val appContext: Context) {
                 "degrees" to vet.degrees,
                 "ksvcRegNumber" to vet.ksvcRegNumber,
                 "specialization" to vet.specialization,
-                "experienceYears" to vet.experienceYears,
+                "experienceYears" to vet.experience
+                    Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)Years,
                 "clinicName" to vet.clinicName,
                 "clinicCity" to vet.clinicCity,
-                "clinicAddress" to vet.clinicAddress,
+                "clinic
+                    Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)Address" to vet.clinicAddress,
                 "videoConsultFeeInr" to vet.videoConsultFeeInr,
                 "inPersonConsultFeeInr" to vet.inPersonConsultFeeInr,
                 "phone" to vet.phone,
@@ -695,7 +705,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
         Result.failure(e)
     }
 
-    suspend fun deleteVet(vetId: String): Result<Unit> = try {
+    suspend fun deleteVet(vetId: 
+        Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)String): Result<Unit> = try {
         db.collection("vets").document(vetId).delete().await()
         Result.success(Unit)
     } catch (e: Exception) {
@@ -821,7 +832,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
 
     suspend fun addNewsPost(post: NewsPost, photoUri: Uri? = null): Result<Unit> {
         return try {
-            auth.currentUser ?: return Result.failure(IllegalStateException("NOT_SIGNED_IN"))
+            auth.currentUser ?: return Result.failure(IllegalStateException
+                Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)("NOT_SIGNED_IN"))
             // Cloudinary first; base64 only if the upload fails.
             val photoUrl = photoUri?.let { CloudinaryUploader.uploadImage(appContext, it).getOrNull() } ?: ""
             val photo = if (photoUrl.isBlank()) {
@@ -904,7 +916,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
     }
 
     // ---------- support tickets (Help & Support) ----------
-    fun observeSupportTickets(): Flow<List<SupportTicket>> = callbackFlow {
+    fun observeSupportTickets()
+        Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e): Flow<List<SupportTicket>> = callbackFlow {
         val sub = db.collection("support_tickets").limit(LISTEN_LIMIT).addSnapshotListener { snap, err ->
             if (err != null) {
                 AppDataStatus.report(err)
@@ -952,7 +965,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
 
     suspend fun deleteSupportTicket(id: String): Result<Unit> = try {
         db.collection("support_tickets").document(id).delete().await()
-        Result.success(Unit)
+        Result.
+            Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)success(Unit)
     } catch (e: Exception) {
         Result.failure(e)
     }
@@ -1010,7 +1024,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
         Result.failure(e)
     }
 
-    // ---------- partner applications (business join + featured plan requests) ----------
+    // ----
+        Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)------ partner applications (business join + featured plan requests) ----------
     fun observePartnerApplications(): Flow<List<PartnerApplication>> = callbackFlow {
         val sub = db.collection("partner_applications").limit(LISTEN_LIMIT).addSnapshotListener { snap, err ->
             if (err != null) {
@@ -1139,7 +1154,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
                 Log.e("FsCommerce", "found reports listen failed", err)
                 return@addSnapshotListener
             }
-            trySend(
+       
+          Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)     trySend(
                 snap?.documents
                     ?.mapNotNull { it.toFoundPetReport() }
                     ?.sortedByDescending { it.createdAt }
@@ -1152,7 +1168,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
     private fun DocumentSnapshot.toFoundPetReport(): FoundPetReport? = try {
         @Suppress("UNCHECKED_CAST")
         val photoData: List<String> = (get("photoData") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
-        val photoUrls: List<String> = (get("photoUrls") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
+        va
+            Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)l photoUrls: List<String> = (get("photoUrls") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
         FoundPetReport(
             id = id,
             alertId = getString("alertId") ?: "",
@@ -1194,7 +1211,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
                     BitmapFactory.decodeStream(it, null, bounds)
                 }
                 var sample = 1
-                while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 1000 * 2) sample *= 2
+                while (maxOf(bounds.outWidth, b
+                    Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)ounds.outHeight) / sample > 1000 * 2) sample *= 2
                 val opts = BitmapFactory.Options().apply { inSampleSize = sample }
                 val decoded = appContext.contentResolver.openInputStream(uri)?.use {
                     BitmapFactory.decodeStream(it, null, opts)
@@ -1235,7 +1253,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
     suspend fun submitFoundReport(report: FoundPetReport, photoUri: Uri?): Result<Unit> {
         return try {
             auth.currentUser ?: return Result.failure(IllegalStateException("NOT_SIGNED_IN"))
-            // Cloudinary first: store good-size hosted URLs. Only a photo whose
+            // Cloudinary first: store good-
+                Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)size hosted URLs. Only a photo whose
             // upload fails falls back to the old base64-in-document behaviour, so
             // nothing breaks before the owner pastes his Cloudinary values.
             val urls = mutableListOf<String>()
@@ -1292,7 +1311,8 @@ class FirestoreCommerceRepository(private val appContext: Context) {
         awaitClose { sub.remove() }
     }.trackLoading("partnerCommissions")
 
-    private fun DocumentSnapshot.toPartnerCommission(): PartnerCommission? = try {
+    private fun Docu
+        Log.e("Wagmiya/FirestoreCommerceRepository", "swallowed exception", e)mentSnapshot.toPartnerCommission(): PartnerCommission? = try {
         PartnerCommission(
             id = id,
             partnerName = getString("partnerName") ?: "",

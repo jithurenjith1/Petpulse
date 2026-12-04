@@ -69,7 +69,8 @@ class VaccinationReminderWorker(context: Context, params: WorkerParameters) : Co
         for (f in formats) {
             try {
                 return LocalDate.parse(raw.trim(), DateTimeFormatter.ofPattern(f, Locale.ENGLISH))
-            } catch (_: Exception) { }
+            } catch (_: Exception) {
+                Log.e("Wagmiya/VaccinationReminderWorker", "swallowed exception", _) }
         }
         return null
     }

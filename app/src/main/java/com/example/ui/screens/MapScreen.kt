@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import android.util.Log
 import com.petpulse.app.ui.components.LocationPermissionBanner
 import com.petpulse.app.ui.components.rememberLocationPermissionState
 import androidx.compose.ui.res.stringResource
@@ -367,7 +368,8 @@ private fun PlaceCard(place: PetServicePlace) {
                             android.net.Uri.parse(uri)
                         )
                     )
-                } catch (_: Exception) { }
+                } catch (_: Exception) {
+                    Log.e("Wagmiya/MapScreen", "swallowed exception", _) }
             }) {
                 Text("Directions", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
             }
@@ -383,7 +385,8 @@ private fun fetchLocation(
         val cts = CancellationTokenSource()
         client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cts.token)
             .addOnSuccessListener { loc ->
-                if (loc != null) onResult(loc.latitude, loc.longitude)
+                if (loc != null) onResult(loc.la
+                    Log.e("Wagmiya/MapScreen", "swallowed exception", e)titude, loc.longitude)
             }
     } catch (e: SecurityException) { /* permission not granted */ }
 }

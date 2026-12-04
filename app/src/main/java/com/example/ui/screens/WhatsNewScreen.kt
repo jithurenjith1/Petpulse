@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import android.util.Base64
@@ -179,6 +180,7 @@ private fun decodePhoto(photoData: String): ByteArray? {
     return try {
         Base64.decode(photoData, Base64.NO_WRAP)
     } catch (e: Exception) {
+        Log.e("Wagmiya/WhatsNewScreen", "swallowed exception", e)
         null
     }
 }

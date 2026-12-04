@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.components
 
+import android.util.Log
 import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
@@ -67,6 +68,7 @@ fun shareOrderReceiptPdf(context: Context, order: AdminOrder): Boolean {
         context.startActivity(Intent.createChooser(send, "Share receipt"))
         true
     } catch (e: Exception) {
+        Log.e("Wagmiya/OrderReceiptPdf", "swallowed exception", e)
         false
     }
 }

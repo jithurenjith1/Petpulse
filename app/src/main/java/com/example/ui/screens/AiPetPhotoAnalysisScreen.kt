@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import android.util.Log
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -162,6 +163,7 @@ fun AiPetPhotoAnalysisScreen(
                     return@LaunchedEffect
                 }
             } catch (_: Exception) {
+                Log.e("Wagmiya/AiPetPhotoAnalysisScreen", "swallowed exception", _)
                 // ignore and try the next candidate path
             }
         }
@@ -431,7 +433,8 @@ private fun AiPhotoAnalysisContent(
                             if (result.isBlank()) {
                                 errorText = "The AI did not return a result. Please try another photo."
                             } else {
-                                aiText = result
+                                aiText = r
+                                    Log.e("Wagmiya/AiPetPhotoAnalysisScreen", "swallowed exception", e)esult
                             }
                         } catch (e: Exception) {
                             val base = "Analysis failed: " +

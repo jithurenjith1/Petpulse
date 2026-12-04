@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import android.util.Log
 import com.petpulse.app.ui.components.LocationPermissionBanner
 import com.petpulse.app.ui.components.rememberLocationPermissionState
 import androidx.compose.ui.res.stringResource
@@ -357,6 +358,7 @@ private fun startTracking(
             .setMinUpdateIntervalMillis(2000L)
             .build()
         client.requestLocationUpdates(request, callback, android.os.Looper.getMainLooper())
-    } catch (e: SecurityException) { /* no permission */ }
+    } catch (e: SecurityException) {
+        Log.e("Wagmiya/RealSosScreen", "swallowed exception", e) /* no permission */ }
 }
 

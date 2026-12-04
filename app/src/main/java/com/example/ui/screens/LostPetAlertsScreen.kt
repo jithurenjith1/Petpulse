@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import android.util.Log
 import androidx.compose.ui.res.stringResource
 import com.petpulse.app.R
 
@@ -153,6 +154,7 @@ private suspend fun fetchMySightings(alertIds: List<String>): List<FoundPetRepor
                 doc.toObject<FoundPetReport>()?.let { out.add(it.copy(id = doc.id)) }
             }
         } catch (e: Exception) {
+            Log.e("Wagmiya/LostPetAlertsScreen", "swallowed exception", e)
             // Denied by rules or offline: show nothing rather than crash.
         }
     }
