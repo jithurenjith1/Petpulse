@@ -91,6 +91,12 @@ fun PartnersServicesScreen(
     // Pet taxi / ambulance request. Submits a normal support ticket so the admin sees
     // it in the Support tab - no new collection, no server work.
     var showTransportDialog by remember { mutableStateOf(false) }
+    // The contact on a callback or a taxi request must be a phone number, not whatever
+    // the sign-in provider happened to give us. A Google or email sign-in has no
+    // phoneNumber, and the ticket used to arrive in the admin panel with an email that
+    // nobody can call.
+    var contactPhone by remember { mutableStateOf("") }
+    fun contactDigits(): String = contactPhone.filter { it.isDigit() }
 
     // Callback request. The partner's number stays private; the request travels as a
     // normal support ticket, which the admin already reads in the Support tab.
@@ -103,6 +109,13 @@ fun PartnersServicesScreen(
             title = { Text("Request a callback") },
             text = {
                 Column {
+                    OutlinedTextField(
+                        value = contactPhone,
+                        onValueChange = { contactPhone = it },
+                        label = { Text("Your phone number") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Text(
                         "The partner's number is private. Send a request and they will call you back.",
                         fontSize = 13.sp
@@ -123,14 +136,17 @@ fun PartnersServicesScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val auth = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
-                    val reach = auth?.phoneNumber ?: auth?.email ?: ""
+                    val digits = contactDigits()
+                    if (digits.length < 10) {
+                        onActionNotification("Enter a 10-digit phone number so we can call you back.")
+                        return@TextButton
+                    }
                     onSubmitSupportTicket(
                         "Callback",
                         "Callback request: " + partner.name,
                         "A customer asked for a callback from " + partner.name +
                             " (" + maskPhone(partner.phone) + "). Please call them back.",
-                        reach,
+                        contactDigits(),
                         { ok ->
                             onActionNotification(
                                 if (ok) "Callback requested. " + partner.name + " will call you shortly."
@@ -153,6 +169,13 @@ fun PartnersServicesScreen(
             title = { Text("Pet taxi / ambulance") },
             text = {
                 Column {
+                    OutlinedTextField(
+                        value = contactPhone,
+                        onValueChange = { contactPhone = it },
+                        label = { Text("Your phone number") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Text(
                         "Tell us where to pick up and where to go. We call you back to " +
                             "confirm the vehicle and the fare before anything is booked.",
@@ -168,14 +191,17 @@ fun PartnersServicesScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val auth = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
-                    val reach = auth?.phoneNumber ?: auth?.email ?: ""
+                    val digits = contactDigits()
+                    if (digits.length < 10) {
+                        onActionNotification("Enter a 10-digit phone number so we can call you back.")
+                        return@TextButton
+                    }
                     onSubmitSupportTicket(
                         "Pet transport",
                         "Pet taxi request",
                         "A customer asked for pet transport. Call them back to confirm the " +
                             "pickup, the destination and the fare.",
-                        reach,
+                        contactDigits(),
                         { ok ->
                             onActionNotification(
                                 if (ok) "Request sent. We will call you to confirm the ride."
