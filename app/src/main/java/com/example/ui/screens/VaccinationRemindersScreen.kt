@@ -1,6 +1,5 @@
 package com.petpulse.app.ui.screens
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -83,7 +82,6 @@ private fun parseVaccinationDate(raw: String): LocalDate? {
         try {
             return LocalDate.parse(raw.trim(), DateTimeFormatter.ofPattern(f, Locale.ENGLISH))
         } catch (_: Exception) {
-            Log.e("Wagmiya/VaccinationRemindersScreen", "swallowed exception", _)
         }
     }
     return null

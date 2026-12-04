@@ -1,6 +1,5 @@
 package com.petpulse.app.ui.screens
 
-import android.util.Log
 import com.petpulse.app.ui.components.shareOrderReceiptPdf
 import com.petpulse.app.ui.components.shareOrderReceipt
 import android.content.Intent
@@ -229,8 +228,7 @@ fun MyOrdersScreen(
                                             context.startActivity(
                                                 Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
                                             )
-                                        } catch (_: Exception) {
-                                            Log.e("Wagmiya/MyOrdersScreen", "swallowed exception", _) }
+                                        } catch (_: Exception) { }
                                     }
                                 }
                             )

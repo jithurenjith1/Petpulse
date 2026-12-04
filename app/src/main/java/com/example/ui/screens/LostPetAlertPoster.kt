@@ -1,6 +1,5 @@
 package com.petpulse.app.ui.screens
 
-import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
@@ -59,7 +58,6 @@ suspend fun postSosAlert(
             .await()
         true
     } catch (e: Exception) {
-        Log.e("Wagmiya/LostPetAlertPoster", "swallowed exception", e)
         false
     }
 }

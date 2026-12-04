@@ -1,6 +1,5 @@
 package com.petpulse.app.ui.screens
 
-import android.util.Log
 import android.net.Uri
 import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -315,7 +314,6 @@ private fun decodeCommunityPhoto(photoData: String): ByteArray? {
     return try {
         Base64.decode(photoData, Base64.NO_WRAP)
     } catch (e: Exception) {
-        Log.e("Wagmiya/PetCommunityScreen", "swallowed exception", e)
         null
     }
 }

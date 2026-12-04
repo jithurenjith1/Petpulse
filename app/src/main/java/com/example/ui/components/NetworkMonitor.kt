@@ -1,6 +1,5 @@
 package com.petpulse.app.ui.components
 
-import android.util.Log
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
@@ -64,7 +63,6 @@ fun rememberIsOnline(): Boolean {
                     callback
                 )
             } catch (_: Exception) {
-                Log.e("Wagmiya/NetworkMonitor", "swallowed exception", _)
                 // Registration can fail on some OEM builds; the initial read still works.
             }
         }
@@ -86,8 +84,7 @@ fun currentlyOnline(context: Context): Boolean {
             ?: return true
         val network = cm.activeNetwork ?: return false
         val caps = cm.getNetworkCapabilities(network) ?: return false
-        caps.hasCapability
-            Log.e("Wagmiya/NetworkMonitor", "swallowed exception", e)(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     } catch (_: Exception) {
         true
     }
@@ -114,8 +111,7 @@ private fun currentlySlow(context: Context): Boolean {
     return try {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             ?: return false
-        val net = cm.a
-            Log.e("Wagmiya/NetworkMonitor", "swallowed exception", e)ctiveNetwork ?: return false
+        val net = cm.activeNetwork ?: return false
         val caps = cm.getNetworkCapabilities(net) ?: return false
         isSlow(caps)
     } catch (_: Exception) {
@@ -149,8 +145,7 @@ fun rememberIsSlowConnection(): Boolean {
                         .build(),
                     callback
                 )
-            } catch (_
-                Log.e("Wagmiya/NetworkMonitor", "swallowed exception", e): Exception) {
+            } catch (_: Exception) {
             }
         }
         state.value = currentlySlow(context)

@@ -1,6 +1,5 @@
 package com.petpulse.app.ui.screens
 
-import android.util.Log
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -880,8 +879,7 @@ fun TrainerOnDemandCard(onRequestTrainer: () -> Unit) {
                                     Uri.parse("https://wa.me/$TRAINER_WHATSAPP_NUMBER?text=${Uri.encode(message)}")
                                 )
                             )
-                        } catch (_: Exception) {
-                            Log.e("Wagmiya/MarketplaceScreen", "swallowed exception", _) }
+                        } catch (_: Exception) { }
                     },
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = TealAccent),
@@ -1589,8 +1587,7 @@ private fun resolveMarketPetPhotos(pet: MarketPet): List<Any> {
 private fun decodeMarketPhoto(base64: String): Bitmap? {
     return try {
         val bytes = Base64.decode(base64, Base64.NO_WRAP)
-        if (bytes.isEmpty()) null else Bitmap
-            Log.e("Wagmiya/MarketplaceScreen", "swallowed exception", e)Factory.decodeByteArray(bytes, 0, bytes.size)
+        if (bytes.isEmpty()) null else BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     } catch (e: IllegalArgumentException) {
         null
     }

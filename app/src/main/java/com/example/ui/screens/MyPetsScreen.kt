@@ -1,6 +1,5 @@
 package com.petpulse.app.ui.screens
 
-import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.res.stringResource
 import com.petpulse.app.R
@@ -239,8 +238,7 @@ fun MyPetsScreen(
                                         uri,
                                         android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
                                     )
-                                } catch (e: Exception) {
-                                    Log.e("Wagmiya/MyPetsScreen", "swallowed exception", e) }
+                                } catch (e: Exception) { }
                                 onPhotoSelected(uri.toString())
                             }
                         }
@@ -2058,8 +2056,7 @@ fun parseVaccineDate(raw: String): LocalDate? {
     val trimmed = raw.trim()
     if (trimmed.isEmpty()) return null
     for (fmt in vaccineDateFormats) {
-   
-      Log.e("Wagmiya/MyPetsScreen", "swallowed exception", e)     try {
+        try {
             return LocalDate.parse(trimmed, fmt)
         } catch (_: Exception) { }
     }
