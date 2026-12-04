@@ -1,5 +1,7 @@
 package com.petpulse.app.ui.screens
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.background
 import android.util.Base64
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -108,13 +110,18 @@ fun NewsPostCard(post: NewsPost = NewsPost(), modifier: Modifier = Modifier) {
             // Prefer the hosted Cloudinary URL; fall back to the inline base64 bytes.
             val photoModel: Any? = if (post.photoUrl.isNotBlank()) post.photoUrl else photoBytes
             if (photoModel != null) {
+                // Fit, not Crop. These are photos of real animals and real events, and
+                // cropping a 180dp window out of a portrait phone shot was cutting the
+                // subject's head off. Fit shows the whole picture, letterboxed on the card
+                // colour where the aspect ratios differ.
                 AsyncImage(
                     model = photoModel,
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(180.dp)
+                        .heightIn(min = 160.dp, max = 320.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
                         .clip(RoundedCornerShape(12.dp))
                 )
             }
