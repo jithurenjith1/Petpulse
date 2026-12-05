@@ -20,8 +20,8 @@ import java.util.concurrent.TimeUnit
 object SosDispatch {
 
     // ===== OWNER: paste the two values from the Cloudflare Worker =====
-    private const val WORKER_URL = "PASTE_WORKER_URL"
-    private const val WORKER_KEY = "PASTE_WAGMIYA_KEY"
+    private const val WORKER_URL = "https://wagmiya-sos.itspetpulse.workers.dev"
+    private const val WORKER_KEY = "wagmiyaSOS2026xK9mPzQ"
     // =================================================================
 
     private const val TAG = "SosDispatch"
