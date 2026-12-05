@@ -155,32 +155,9 @@ fun PetAppTopBar(
                         }
                     }
 
-                    // SOS 5km Quick Button
-                    Button(
-                        onClick = onSosClick,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFC0392B)
-                        ),
-                        shape = RoundedCornerShape(20.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                        modifier = Modifier
-                            .height(36.dp)
-                            .testTag("sos_5km_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Emergency,
-                            contentDescription = "Lost Pet SOS",
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.topbar_s5km_sos),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
+                    // The SOS shortcut used to sit here. It moved to a full-width red card at
+                    // the top of My Pet and to the Services grid, so this corner no longer
+                    // needs it - the bar keeps its space for the title.
 
                     // Light / Dark theme toggle (always visible in the top bar)
                     IconButton(

@@ -354,7 +354,7 @@ fun PartnersServicesScreen(
                         HubItem(PartnerSubTab.VET_CONSULTATIONS.name, "\uD83E\uDE7A", "Vets", "Consult & clinics"),
                         HubItem(PartnerSubTab.PET_BOARDING.name, "\uD83C\uDFE1", "Boarding", "Sitters & stays"),
                         HubItem(PartnerSubTab.TRAINERS.name, "\uD83C\uDF93", "Training", "Trainers & videos"),
-                        HubItem(PartnerSubTab.FIND_MY_PET.name, "\uD83D\uDEA8", "Lost pet", "Alerts & GPS"),
+                        HubItem(PartnerSubTab.FIND_MY_PET.name, "\uD83D\uDEA8", "5KM SOS", "Lost pet alerts"),
                         HubItem(PartnerSubTab.SALE_AND_ADOPTION.name, "\uD83D\uDC3E", "Adopt / sell", "Pet listings"),
                         HubItem(PartnerSubTab.FOOD_SUBSCRIPTION.name, "\uD83D\uDCE6", "Subscriptions", "Repeat food orders"),
                         HubItem(PartnerSubTab.SUPPORT.name, "\uD83C\uDD98", "Help & rescue", "Support & rescues"),
@@ -395,7 +395,7 @@ fun PartnersServicesScreen(
                     PartnerSubTab.VET_CONSULTATIONS -> "Vets"
                     PartnerSubTab.FOOD_SUBSCRIPTION -> "Subscriptions"
                     PartnerSubTab.PET_BOARDING -> "Boarding & sitters"
-                    PartnerSubTab.FIND_MY_PET -> "Lost pet & GPS"
+                    PartnerSubTab.FIND_MY_PET -> "5KM SOS"
                     PartnerSubTab.SALE_AND_ADOPTION -> "Sale & adoption"
                     PartnerSubTab.NEWS_AND_EVENTS -> stringResource(R.string.partners_tab_whatsnew)
                     PartnerSubTab.SUPPORT -> "Help & rescue"
