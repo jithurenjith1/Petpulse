@@ -1,6 +1,7 @@
 package com.petpulse.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -78,7 +79,7 @@ fun NotificationsScreen(
                         color = Color.White,
                         modifier = Modifier
                             .padding(horizontal = 20.dp, vertical = 11.dp)
-                            .clickableText(onOpenAlerts)
+                            .clickable { onOpenAlerts() }
                     )
                 }
             }
@@ -131,7 +132,3 @@ fun NotificationsScreen(
         }
     }
 }
-
-/** Tiny helper so the pill above can take a click without pulling in more imports. */
-private fun Modifier.clickableText(onClick: () -> Unit): Modifier =
-    this.then(androidx.compose.foundation.clickable(onClick = onClick))
