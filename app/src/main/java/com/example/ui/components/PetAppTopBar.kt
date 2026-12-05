@@ -39,6 +39,8 @@ fun PetAppTopBar(
     onProfileClick: () -> Unit = {},
     darkTheme: Boolean = false,
     onToggleDarkTheme: (Boolean) -> Unit = {},
+    onBellClick: () -> Unit = {},
+    notificationCount: Int = 0,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -158,6 +160,33 @@ fun PetAppTopBar(
                     // The SOS shortcut used to sit here. It moved to a full-width red card at
                     // the top of My Pet and to the Services grid, so this corner no longer
                     // needs it - the bar keeps its space for the title.
+
+                    // Notification inbox. Pushes land in the phone tray; this is where
+                    // someone goes when they missed one.
+                    IconButton(
+                        onClick = onBellClick,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
+                    ) {
+                        Box(contentAlignment = Alignment.TopEnd) {
+                            Icon(
+                                imageVector = Icons.Default.Notifications,
+                                contentDescription = "Notifications",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            if (notificationCount > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFFC0392B))
+                                )
+                            }
+                        }
+                    }
 
                     // Light / Dark theme toggle (always visible in the top bar)
                     IconButton(

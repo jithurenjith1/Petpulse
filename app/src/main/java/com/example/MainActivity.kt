@@ -41,6 +41,7 @@ import com.petpulse.app.ui.components.LoadingBar
 import com.petpulse.app.ui.components.OfflineBanner
 import com.petpulse.app.ui.components.SlowConnectionBanner
 import com.petpulse.app.ui.screens.MapScreen
+import com.petpulse.app.ui.screens.NotificationsScreen
 import com.petpulse.app.ui.screens.RealSosScreen
 import com.petpulse.app.ui.screens.PetInsuranceScreen
 import com.petpulse.app.ui.screens.PetCommunityScreen
@@ -253,6 +254,7 @@ val appCtx = LocalContext.current
     var showAddListingDialog by remember { mutableStateOf(false) }
     var showMapScreen by remember { mutableStateOf(false) }
     var showSosScreen by remember { mutableStateOf(false) }
+    var showNotificationsScreen by remember { mutableStateOf(false) }
     var showInsuranceScreen by remember { mutableStateOf(false) }
     var showCommunityScreen by remember { mutableStateOf(false) }
     var showWhatsNewScreen by remember { mutableStateOf(false) }
@@ -296,6 +298,7 @@ val appCtx = LocalContext.current
                 cartItemCount = cartItemCount,
                 onCartClick = { showCartModal = true },
                 onSosClick = { showSosScreen = true },
+                onBellClick = { showNotificationsScreen = true },
                 onLoginClick = { showLoginDialog = true },
                 onProfileClick = { showProfileSettingsScreen = true },
                 darkTheme = darkTheme,
@@ -619,6 +622,19 @@ val appCtx = LocalContext.current
                 containerColor = MaterialTheme.colorScheme.primary
             ) { Text("X", color = Color.White, fontWeight = FontWeight.Bold) }
         }
+    }
+
+    if (showNotificationsScreen) {
+        NotificationsScreen(
+            alerts = (viewModel.lostPetAlertsUiState.collectAsStateWithLifecycle().value
+                as? LostPetUiState.Success)?.alerts ?: emptyList(),
+            onBack = { showNotificationsScreen = false },
+            onOpenAlerts = {
+                showNotificationsScreen = false
+                showLostPetAlertsScreen = true
+            }
+        )
+        return
     }
 
     if (showSosScreen) {
