@@ -428,7 +428,9 @@ val appCtx = LocalContext.current
                         onOpenEmergency = { showEmergencyScreen = true },
                         onOpenSos = { showLostPetAlertsScreen = true },
                         lostPetAlerts = viewModel.lostPetAlertsUiState.collectAsStateWithLifecycle().value,
-                        onBroadcastSos = { showLostPetAlertsScreen = true },
+                        // Broadcast must OPEN THE POST FORM, not the list. A prominent
+                        // card that cannot start an alert is decoration.
+                        onBroadcastSos = { showSosScreen = true },
                         onOpenServicePrice = { showServicePriceScreen = true },
                         onOpenHousingHelp = { showHousingHelpScreen = true },
                         onOpenConsentInfo = { showConsentInfoScreen = true },
