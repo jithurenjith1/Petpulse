@@ -427,6 +427,8 @@ val appCtx = LocalContext.current
                         onOpenAiPhoto = { showAiPhotoScreen = true },
                         onOpenEmergency = { showEmergencyScreen = true },
                         onOpenSos = { showLostPetAlertsScreen = true },
+                        lostPetAlerts = viewModel.lostPetAlertsUiState.collectAsStateWithLifecycle().value,
+                        onBroadcastSos = { showLostPetAlertsScreen = true },
                         onOpenServicePrice = { showServicePriceScreen = true },
                         onOpenHousingHelp = { showHousingHelpScreen = true },
                         onOpenConsentInfo = { showConsentInfoScreen = true },

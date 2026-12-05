@@ -170,6 +170,9 @@ fun MyPetsScreen(
     onOpenAiPhoto: () -> Unit = {},
     onOpenEmergency: () -> Unit = {},
     onOpenSos: () -> Unit = {},
+    // The nearby SOS alerts, shown inline on this page instead of one tap away.
+    lostPetAlerts: LostPetUiState = LostPetUiState.Loading,
+    onBroadcastSos: () -> Unit = {},
     onOpenServicePrice: () -> Unit = {},
     onOpenHousingHelp: () -> Unit = {},
     onOpenConsentInfo: () -> Unit = {},
@@ -520,6 +523,112 @@ fun MyPetsScreen(
                         }
                     }
                     Text("\uD83D\uDEA8", fontSize = 44.sp)
+                }
+            }
+        }
+
+        // 2c. Find My Pet — the 5km SOS network, with the live alert list right here.
+        // Same page, no navigation: a lost pet is urgent and the list is the point.
+        item {
+            val nearby = (lostPetAlerts as? LostPetUiState.Success)?.alerts ?: emptyList()
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = Color(0xFFFDF3F1),
+                border = BorderStroke(1.5.dp, Color(0xFFE8C4BC)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("\uD83D\uDD14", fontSize = 20.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "Find My Pet \u2014 5km SOS",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFFA32A18)
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Your alert is pushed to nearby pet parents in seconds.",
+                        fontSize = 12.sp,
+                        color = Color(0xFF7A5A54)
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = Color(0xFFC02A18),
+                            modifier = Modifier.clickable { onBroadcastSos() }
+                        ) {
+                            Text(
+                                "Broadcast 5km SOS",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = Color.White,
+                            border = BorderStroke(1.5.dp, Color(0xFFE8C4BC)),
+                            modifier = Modifier.clickable { onOpenSos() }
+                        ) {
+                            Text(
+                                "All alerts",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFA32A18),
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        when (lostPetAlerts) {
+                            is LostPetUiState.Loading -> "Loading nearby alerts\u2026"
+                            is LostPetUiState.Error -> "Could not load alerts. Pull to retry."
+                            is LostPetUiState.Success ->
+                                if (nearby.isEmpty()) "No lost pets nearby right now."
+                                else nearby.size.toString() + " alerts nearby"
+                        },
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF5C8579)
+                    )
+                    nearby.take(3).forEach { alert ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("\uD83D\uDC3E", fontSize = 16.sp)
+                            Spacer(Modifier.width(8.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    alert.petName.ifBlank { "Lost pet" },
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    listOf(alert.species, alert.breed, alert.date)
+                                        .filter { it.isNotBlank() }
+                                        .joinToString(" \u00B7 "),
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (alert.priority) {
+                                Text("\u2B50", fontSize = 12.sp)
+                            }
+                        }
+                    }
                 }
             }
         }
