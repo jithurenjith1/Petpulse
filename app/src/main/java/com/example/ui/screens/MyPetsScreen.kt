@@ -600,7 +600,8 @@ fun MyPetsScreen(
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF5C8579)
                     )
-                    nearby.take(3).forEach { alert ->
+                    // Up to five. More than that and the pet cards get pushed off screen.
+                    nearby.take(5).forEach { alert ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
