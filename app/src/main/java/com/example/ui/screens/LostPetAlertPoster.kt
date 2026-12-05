@@ -1,5 +1,6 @@
 package com.petpulse.app.ui.screens
 
+import com.petpulse.app.data.remote.SosDispatch
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
@@ -19,7 +20,7 @@ import java.util.Locale
  *
  * Returns true on success, false on failure (e.g. not signed in or write denied).
  */
-suspend fun postSosAlert(
+suspend fun postSosAlertCore(
     petName: String,
     species: String,
     breed: String,
@@ -60,4 +61,31 @@ suspend fun postSosAlert(
     } catch (e: Exception) {
         false
     }
+}
+
+/**
+ * Saves the alert, then pings the relay so the push goes out in seconds.
+ *
+ * Same signature as before on purpose: every existing call site keeps working. The
+ * alert is already in Firestore before the ping, so a failed ping cannot lose it -
+ * the five-minute cron still covers it.
+ */
+suspend fun postSosAlert(
+    petName: String,
+    species: String,
+    breed: String,
+    contactPhone: String,
+    locationLink: String,
+    reward: String = "",
+    alternatePhone: String = "",
+    lat: Double = 0.0,
+    lng: Double = 0.0,
+    priority: Boolean = false
+): Boolean {
+    val saved = postSosAlertCore(
+        petName, species, breed, contactPhone, locationLink,
+        reward, alternatePhone, lat, lng, priority
+    )
+    if (saved) SosDispatch.dispatch(petName, species, lat, lng)
+    return saved
 }

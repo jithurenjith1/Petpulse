@@ -1,0 +1,22 @@
+name: SOS dispatch (instant)
+
+# Fired by the Cloudflare Worker the moment a lost-pet alert is posted, so the push
+# goes out in seconds instead of waiting for the five-minute schedule.
+
+on:
+  repository_dispatch:
+    types: [sos-alert]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Kick the sender
+        run: gh workflow run send-sos-notifications.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
