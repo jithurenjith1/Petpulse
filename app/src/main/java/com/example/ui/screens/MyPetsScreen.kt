@@ -169,6 +169,7 @@ fun MyPetsScreen(
     isPremium: Boolean = false,
     onOpenAiPhoto: () -> Unit = {},
     onOpenEmergency: () -> Unit = {},
+    onOpenSos: () -> Unit = {},
     onOpenServicePrice: () -> Unit = {},
     onOpenHousingHelp: () -> Unit = {},
     onOpenConsentInfo: () -> Unit = {},
@@ -483,6 +484,44 @@ fun MyPetsScreen(
         // 2.6 Vaccination Reminder Banner — overdue or due within 3 days
         item {
             VaccinationReminderBanner(vaccinations = vaccinations)
+        }
+
+        // 2b. SOS — the reason most people install this app. It used to be buried in
+        // Services, so it gets its own full-width card above everything else.
+        item {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = Color(0xFFC02A18),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .clickable { onOpenSos() }
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("SOS", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Text(
+                            "Lost pet? Alert every pet parent within 5 km.",
+                            fontSize = 13.sp,
+                            color = Color(0xFFFFD9CF)
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Surface(shape = RoundedCornerShape(999.dp), color = Color.White) {
+                            Text(
+                                "Open SOS",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFC02A18),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
+                    Text("\uD83D\uDEA8", fontSize = 44.sp)
+                }
+            }
         }
 
         // 3. Pet sections — a two-column card grid instead of 5 numbered chips.

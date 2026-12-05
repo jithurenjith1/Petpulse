@@ -426,6 +426,7 @@ val appCtx = LocalContext.current
                         isPremium = isPremium,
                         onOpenAiPhoto = { showAiPhotoScreen = true },
                         onOpenEmergency = { showEmergencyScreen = true },
+                        onOpenSos = { showLostPetAlertsScreen = true },
                         onOpenServicePrice = { showServicePriceScreen = true },
                         onOpenHousingHelp = { showHousingHelpScreen = true },
                         onOpenConsentInfo = { showConsentInfoScreen = true },
