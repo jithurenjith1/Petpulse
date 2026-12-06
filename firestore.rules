@@ -229,10 +229,24 @@ service cloud.firestore {
 
     // ---------- support tickets (v8: users report problems, admin reads/resolves) ----------
     match /support_tickets/{ticketId} {
+      // The ticket now carries the owner's uid, so the owner can be identified
+      // without guessing from the free-text `contact` field. The ownerId check is
+      // optional on create so an app build that predates the field keeps working;
+      // such a ticket simply has no owner and stays admin-only, as today.
       allow create: if isSignedIn()
-        && request.resource.data.keys().hasAll(['category', 'subject', 'details', 'contact']);
-      allow read, delete: if isAdmin();
-      allow update: if false;
+        && request.resource.data.keys().hasAll(['category', 'subject', 'details', 'contact'])
+        && (!request.resource.data.keys().hasAny(['ownerId'])
+            || request.resource.data.ownerId == request.auth.uid);
+      // Admin reads every ticket; the owner reads their own (this is what lets the
+      // notification inbox show the reply).
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.get('ownerId', '') == request.auth.uid);
+      allow delete: if isAdmin();
+      // The admin may ANSWER and nothing else: the two reply fields plus status.
+      // `allow update: if false` previously blocked replies outright.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['adminReply', 'adminReplyAt', 'status']);
     }
 
     // ---------- animal rescue reports (v8: users report, admin coordinates rescue) ----------
