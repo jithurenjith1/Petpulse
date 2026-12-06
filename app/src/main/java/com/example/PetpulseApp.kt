@@ -2,10 +2,6 @@ package com.petpulse.app
 
 import com.google.firebase.FirebaseApp
 import android.app.Application
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
-import android.os.Build
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -43,24 +39,16 @@ class PetpulseApp : Application() {
     }
 
     /**
-     * Create the default FCM notification channel as early as possible (API 26+).
+     * Create the notification channels as early as possible (API 26+).
      *
-     * The manifest declares this channel id via
-     * `com.google.firebase.messaging.default_notification_channel_id`, and
-     * WagmiyaMessagingService uses the same id, so a background /
-     * notification-payload push is delivered into a channel that already exists
-     * instead of being silently dropped. Creating an existing channel again is a
-     * no-op, so the service keeps its own creation as a harmless safety net.
+     * Delegates to [WagmiyaChannels], which owns both the high-importance
+     * `wagmiya_alerts` channel every alert now uses and the legacy default channel
+     * the manifest used to point at. Creating an existing channel again is a no-op,
+     * so the messaging service and the vaccination worker can call the same helper
+     * as a safety net.
      */
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channel = NotificationChannel(
-            getString(R.string.fcm_default_channel_id),
-            getString(R.string.fcm_channel_name),
-            NotificationManager.IMPORTANCE_DEFAULT
-        )
-        manager.createNotificationChannel(channel)
+        WagmiyaChannels.ensureCreated(this)
     }
 
     /**

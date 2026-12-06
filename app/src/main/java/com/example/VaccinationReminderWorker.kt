@@ -1,6 +1,5 @@
 package com.petpulse.app
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.util.Log
@@ -76,16 +75,11 @@ class VaccinationReminderWorker(context: Context, params: WorkerParameters) : Co
 
     private fun notifyPet(petName: String, message: String) {
         val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    "Vaccination Reminders",
-                    NotificationManager.IMPORTANCE_DEFAULT
-                )
-            )
-        }
-        val notif = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+        // The same high-importance channel the SOS push uses. The old
+        // "petpulse_vaccination_reminders" channel was created at
+        // IMPORTANCE_DEFAULT and cannot be raised, so it is no longer used.
+        WagmiyaChannels.ensureCreated(applicationContext)
+        val notif = NotificationCompat.Builder(applicationContext, WagmiyaChannels.alertsId(applicationContext))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Wagmiya - $petName")
             .setContentText(message)
@@ -93,9 +87,5 @@ class VaccinationReminderWorker(context: Context, params: WorkerParameters) : Co
             .setAutoCancel(true)
             .build()
         nm.notify(petName.hashCode(), notif)
-    }
-
-    companion object {
-        const val CHANNEL_ID = "petpulse_vaccination_reminders"
     }
 }

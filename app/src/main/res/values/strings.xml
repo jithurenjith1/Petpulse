@@ -938,6 +938,14 @@
     <string name="admin_sub_category">Sub-category</string>
 
     <!-- Firebase Cloud Messaging notifications -->
+    <!-- fcm_alerts_channel_id is the id the SOS push names in its android.notification
+         .channel_id, so it must stay identical to
+         .github/scripts/send-sos-notifications.js and to the channel created in
+         WagmiyaChannels. Do not reuse fcm_default_channel_id for alerts: that
+         channel is already frozen at IMPORTANCE_DEFAULT on existing installs. -->
+    <string name="fcm_alerts_channel_id">wagmiya_alerts</string>
+    <string name="fcm_alerts_channel_name">Wagmiya Alerts</string>
+    <string name="fcm_alerts_channel_description">Lost pet alerts and urgent updates. Plays a sound and vibrates.</string>
     <string name="fcm_channel_name">Wagmiya Notifications</string>
     <string name="fcm_default_title">Wagmiya</string>
     <string name="fcm_default_body">You have a new notification.</string>

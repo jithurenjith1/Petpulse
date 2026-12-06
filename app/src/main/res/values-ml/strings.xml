@@ -938,6 +938,11 @@
     <string name="admin_sub_category">ഉപവിഭാഗം</string>
 
     <!-- Firebase Cloud Messaging notifications -->
+    <!-- Channel ids are not translated: fcm_alerts_channel_id must stay
+         "wagmiya_alerts" so it matches the channel_id in the SOS push payload. -->
+    <string name="fcm_alerts_channel_id">wagmiya_alerts</string>
+    <string name="fcm_alerts_channel_name">വാഗ്മിയ അലേർട്സ്</string>
+    <string name="fcm_alerts_channel_description">നഷ്ടപ്പെട്ട വളർത്തുമൃഗങ്ങളെക്കുറിച്ചുള്ള അറിയിപ്പുകളും അടിയന്തര അപ്‌ഡേറ്റുകളും. ശബ്ദമുണ്ടാക്കുകയും വൈബ്രേറ്റ് ചെയ്യുകയും ചെയ്യുന്നു.</string>
     <string name="fcm_channel_name">വാഗ്മിയ അറിയിപ്പുകൾ</string>
     <string name="fcm_default_title">വാഗ്മിയ</string>
     <string name="fcm_default_body">നിങ്ങൾക്ക് ഒരു പുതിയ അറിയിപ്പ് ഉണ്ട്.</string>

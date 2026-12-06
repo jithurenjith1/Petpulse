@@ -192,7 +192,20 @@ async function sendToHolders(alert, holders) {
       type: 'lost_pet_alert',
       alertId: alert.id,
     },
-    android: { priority: 'high' },
+    android: {
+      priority: 'high',
+      notification: {
+        // Must match the id created by WagmiyaChannels in the app
+        // (res value fcm_alerts_channel_id). The channel is created at
+        // IMPORTANCE_HIGH with vibration because the old default channel is
+        // IMPORTANCE_DEFAULT on every device that already has it, and a channel's
+        // importance cannot be raised after it exists.
+        channel_id: 'wagmiya_alerts',
+        sound: 'default',
+        default_vibrate_timings: true,
+        notification_priority: 'PRIORITY_HIGH',
+      },
+    },
   };
 
   let sent = 0;
@@ -331,7 +344,17 @@ async function notifyOwnersOfSightings() {
             alertId: alertId,
             reportId: report.id,
           },
-          android: { priority: 'high' },
+          android: {
+            priority: 'high',
+            notification: {
+              // Same high-importance channel as the SOS broadcast above: the
+              // owner's sighting alert was silent for the same reason.
+              channel_id: 'wagmiya_alerts',
+              sound: 'default',
+              default_vibrate_timings: true,
+              notification_priority: 'PRIORITY_HIGH',
+            },
+          },
         });
       } catch (e) {
         const code = e && e.code;

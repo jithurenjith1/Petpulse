@@ -40,10 +40,13 @@
             </intent-filter>
         </service>
 
-        <!-- Default channel for FCM notification-payload messages. -->
+        <!-- Default channel for FCM notification-payload messages that do not name
+             their own channel. Points at the high-importance alerts channel: every
+             push this app sends is an alert, and the old default channel is frozen
+             at IMPORTANCE_DEFAULT on existing installs. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="@string/fcm_default_channel_id" />
+            android:value="@string/fcm_alerts_channel_id" />
 
         <!-- Stores the user's in-app language choice on Android < 13 -->
         <service

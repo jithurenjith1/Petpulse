@@ -1,6 +1,5 @@
 package com.petpulse.app.data.remote
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -12,6 +11,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.petpulse.app.MainActivity
 import com.petpulse.app.R
+import com.petpulse.app.WagmiyaChannels
 import com.petpulse.app.data.repository.FirestorePetRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,14 +75,10 @@ class WagmiyaMessagingService : FirebaseMessagingService() {
     /** Post a notification using the app's existing launcher icon. */
     private fun showNotification(title: String, body: String, alertId: String) {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                getString(R.string.fcm_channel_name),
-                NotificationManager.IMPORTANCE_DEFAULT
-            )
-            manager.createNotificationChannel(channel)
-        }
+        // Normally created in PetpulseApp.onCreate; re-creating it here is a no-op
+        // and covers a message that somehow arrives first.
+        WagmiyaChannels.ensureCreated(this)
+        val channelId = WagmiyaChannels.alertsId(this)
         // Tapping the alert opens MainActivity. The PendingIntent request code is
         // derived from the alert id so each alert gets its own tap intent instead
         // of the first one being reused.
@@ -98,7 +94,7 @@ class WagmiyaMessagingService : FirebaseMessagingService() {
             contentIntent,
             pendingFlags
         )
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(body)
@@ -118,7 +114,6 @@ class WagmiyaMessagingService : FirebaseMessagingService() {
 
     companion object {
         private const val TAG = "WagmiyaMessaging"
-        private const val CHANNEL_ID = "wagmiya_default_channel"
         private const val EXTRA_ALERT_ID = "extra_alert_id"
     }
 }
