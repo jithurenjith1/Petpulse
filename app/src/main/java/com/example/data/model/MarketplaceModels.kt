@@ -412,7 +412,18 @@ data class SupportTicket(
     val details: String = "",
     val contact: String = "",
     val createdAt: Long = 0L,
-    val status: String = "New"
+    val status: String = "New",
+    // The uid that filed the ticket (Firestore: "ownerId"). Written by
+    // submitSupportTicket() from now on. Tickets filed before this field existed
+    // have no ownerId and stay admin-only - firestore.rules keys the owner read
+    // on it, and `contact` is free text so it cannot identify anyone.
+    val ownerId: String = "",
+    // The admin's reply, shown to the owner in the notification inbox and on the
+    // ticket itself. Blank until an admin answers. Defaulted so toObject() keeps
+    // working for tickets that predate the reply workflow.
+    val adminReply: String = "",
+    // Epoch millis of that reply (0 = never replied). Defaulted.
+    val adminReplyAt: Long = 0L
 )
 
 // Animal rescue / cruelty report submitted by a user (admin coordinates rescue).

@@ -92,6 +92,7 @@ fun AdminScreen(
     onSetPartnerDuesPaid: (PartnerCommission, Boolean) -> Unit = { _, _ -> },
     onDeleteListing: (String) -> Unit = {},
     onDeleteSupportTicket: (String) -> Unit = {},
+    onReplySupportTicket: (String, String) -> Unit = { _, _ -> },
     onDeleteRescueReport: (String) -> Unit = {},
     onDeletePartnerApplication: (String) -> Unit = {},
     onSetPartnerVerification: (String, String, String) -> Unit = { _, _, _ -> },
@@ -320,7 +321,11 @@ fun AdminScreen(
                             if (showBookings) {
                                 RescueReportsAdminTab(reports = rescueReports, onDelete = onDeleteRescueReport)
                             } else {
-                                SupportTicketsAdminTab(tickets = supportTickets, onDelete = onDeleteSupportTicket)
+                                SupportTicketsAdminTab(
+                                    tickets = supportTickets,
+                                    onDelete = onDeleteSupportTicket,
+                                    onReply = onReplySupportTicket
+                                )
                             }
                         }
                         "ALERTS" -> {
@@ -2524,11 +2529,58 @@ private fun NewsAdminTab(
 }
 
 @Composable
-private fun SupportTicketsAdminTab(tickets: List<SupportTicket>, onDelete: (String) -> Unit) {
+private fun SupportTicketsAdminTab(
+    tickets: List<SupportTicket>,
+    onDelete: (String) -> Unit,
+    onReply: (String, String) -> Unit = { _, _ -> }
+) {
     if (tickets.isEmpty()) {
         Text("No support tickets yet. Problems reported by users will appear here.", fontSize = 14.sp, modifier = Modifier.padding(16.dp))
         return
     }
+    // The ticket being answered, if any. Held here rather than per row so the
+    // dialog survives the LazyColumn recycling its card.
+    var replyingTo by remember { mutableStateOf<SupportTicket?>(null) }
+    var replyText by remember { mutableStateOf("") }
+
+    replyingTo?.let { ticket ->
+        AlertDialog(
+            onDismissRequest = { replyingTo = null },
+            title = { Text("Reply to \"${ticket.subject}\"", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "The reply appears in the owner's notification inbox.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = replyText,
+                        onValueChange = { replyText = it },
+                        label = { Text("Reply") },
+                        minLines = 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val text = replyText.trim()
+                        if (text.isNotEmpty()) {
+                            onReply(ticket.id, text)
+                            replyingTo = null
+                            replyText = ""
+                        }
+                    }
+                ) { Text("Send reply") }
+            },
+            dismissButton = {
+                TextButton(onClick = { replyingTo = null; replyText = "" }) { Text("Cancel") }
+            }
+        )
+    }
+
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(tickets, key = { it.id }) { t ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
@@ -2547,6 +2599,13 @@ private fun SupportTicketsAdminTab(tickets: List<SupportTicket>, onDelete: (Stri
                     }
                     if (t.contact.isNotBlank()) {
                         Text("Contact: ${t.contact}", fontSize = 12.sp, color = Color(0xFF1976D2))
+                    }
+                    if (t.adminReply.isNotBlank()) {
+                        Text(
+                            "Reply sent ${formatTimestamp(t.adminReplyAt)}: ${t.adminReply}",
+                            fontSize = 12.sp,
+                            color = Color(0xFF2E7D32)
+                        )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         // One tap instead of copying the contact by hand. A phone number
@@ -2580,6 +2639,16 @@ private fun SupportTicketsAdminTab(tickets: List<SupportTicket>, onDelete: (Stri
                                     Text("Email", fontSize = 12.sp, color = Color(0xFF1976D2))
                                 }
                             }
+                        }
+                        TextButton(onClick = {
+                            replyText = t.adminReply
+                            replyingTo = t
+                        }) {
+                            Text(
+                                if (t.adminReply.isBlank()) "Reply" else "Edit reply",
+                                fontSize = 12.sp,
+                                color = Color(0xFF1976D2)
+                            )
                         }
                         TextButton(onClick = { onDelete(t.id) }) {
                             Text("Delete ticket", fontSize = 12.sp, color = Color(0xFFD32F2F))

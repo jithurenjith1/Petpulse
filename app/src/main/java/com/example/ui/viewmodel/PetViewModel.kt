@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -66,6 +67,12 @@ class PetViewModel(application: Application) : AndroidViewModel(application) {
         // Cloud-side fallback pet-photo encoding: long edge ~1400 px, <=150 KB.
         private const val PET_PHOTO_MAX_DIM = 1400
         private const val PET_PHOTO_BUDGET_BYTES = 150_000
+        // How long before a due date (vaccination, plan expiry) the inbox row starts
+        // counting as news. It is both the unread anchor and the sort key, so a date
+        // that is still far off never sits on top of something that just happened.
+        private const val NOTIFICATION_REMINDER_LEAD_MILLIS = 7L * 24L * 60L * 60L * 1000L
+        // A care plan only raises a row inside this many days of its expiry.
+        private const val CARE_PLAN_WINDOW_DAYS = 30L
     }
 
     private val repository: PetRepository
@@ -652,6 +659,208 @@ class PetViewModel(application: Application) : AndroidViewModel(application) {
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = LostPetUiState.Loading
         )
+
+    // ---------- Notification inbox -----------------------------------------
+    // One merged, newest-first list built from listeners that already exist. No
+    // collection of its own: the ONLY thing written is users/{uid}
+    // .notificationsReadAt, which is what the bell badge counts from.
+
+    /** Tickets the signed-in user filed (owner-read rule required, see rules diff). */
+    private val mySupportTickets: StateFlow<List<SupportTicket>> = signedInUid
+        .flatMapLatest { commerceRepo.observeMySupportTickets() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    // Vaccination due dates are a one-shot read (see loadVaccinationReminders):
+    // a due date cannot change while the inbox is open, and this avoids one
+    // listener per pet. Refreshed each time the inbox is opened.
+    private val _vaccinationReminders = MutableStateFlow<List<DueVaccination>>(emptyList())
+    private var reminderRefreshJob: Job? = null
+
+    fun refreshNotificationReminders() {
+        if (reminderRefreshJob?.isActive == true) return
+        reminderRefreshJob = viewModelScope.launch {
+            _vaccinationReminders.value = firestoreRepo.loadVaccinationReminders()
+        }
+    }
+
+    /** Alerts, orders, bookings and support replies - the four event-driven rows. */
+    private val notificationEvents: Flow<List<AppNotification>> = combine(
+        lostAlertsSource,
+        myOrders,
+        myBookings,
+        mySupportTickets
+    ) { alerts, orders, bookings, tickets ->
+        buildList {
+            alerts.forEach { alert ->
+                val at = parseLooseDateMillis(alert.date)
+                add(
+                    AppNotification(
+                        id = "alert_${alert.id}",
+                        kind = NotificationKind.LOST_PET,
+                        title = alert.petName.ifBlank { "Lost pet" } + " alert",
+                        detail = listOf(alert.species, alert.breed, alert.location)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" \u00B7 ")
+                            .ifBlank { "Lost pet reported near you" },
+                        sortAt = at,
+                        shownAt = at,
+                        target = NotificationTarget.LOST_PET_ALERTS,
+                        targetId = alert.id
+                    )
+                )
+            }
+            orders.forEach { order ->
+                val label = when (order.status) {
+                    "ASSIGNED" -> "Out for delivery"
+                    "DELIVERED" -> "Delivered"
+                    "CANCELLED" -> "Cancelled"
+                    else -> "Placed"
+                }
+                val itemCount = order.items.sumOf { it.quantity }
+                val parts = buildList {
+                    add("#${order.orderNumber}")
+                    if (order.dealerName.isNotBlank()) add(order.dealerName)
+                    if (itemCount > 0) add(if (itemCount == 1) "1 item" else "$itemCount items")
+                }
+                add(
+                    AppNotification(
+                        id = "order_${order.id}",
+                        kind = NotificationKind.ORDER,
+                        title = "Order $label",
+                        detail = parts.joinToString(" \u00B7 "),
+                        sortAt = order.createdAt,
+                        shownAt = order.createdAt,
+                        target = NotificationTarget.MY_ORDERS,
+                        targetId = order.id
+                    )
+                )
+            }
+            bookings.forEach { booking ->
+                // The spec covers confirmed and completed bookings only; a booking
+                // that is still NEW has nothing to tell the user yet.
+                val label = when (booking.status) {
+                    "CONFIRMED" -> "confirmed"
+                    "COMPLETED" -> "completed"
+                    else -> null
+                } ?: return@forEach
+                val parts = buildList {
+                    add(booking.serviceInfo.ifBlank { booking.type.lowercase().replaceFirstChar { it.uppercase() } })
+                    if (booking.providerName.isNotBlank()) add(booking.providerName)
+                    if (booking.dateLabel.isNotBlank()) add(booking.dateLabel)
+                }
+                add(
+                    AppNotification(
+                        id = "booking_${booking.id}",
+                        kind = NotificationKind.BOOKING,
+                        title = "Booking $label",
+                        detail = parts.filter { it.isNotBlank() }.joinToString(" \u00B7 "),
+                        sortAt = booking.createdAt,
+                        shownAt = booking.createdAt,
+                        target = NotificationTarget.MY_BOOKINGS,
+                        targetId = booking.id
+                    )
+                )
+            }
+            tickets.filter { it.adminReply.isNotBlank() }.forEach { ticket ->
+                val at = if (ticket.adminReplyAt > 0L) ticket.adminReplyAt else ticket.createdAt
+                add(
+                    AppNotification(
+                        id = "support_${ticket.id}",
+                        kind = NotificationKind.SUPPORT,
+                        title = "Support replied",
+                        detail = ticket.adminReply.replace("\n", " "),
+                        sortAt = at,
+                        shownAt = at,
+                        target = NotificationTarget.SUPPORT,
+                        targetId = ticket.id
+                    )
+                )
+            }
+        }
+    }
+
+    /** The whole inbox: the event rows plus the two date-driven rows, newest first. */
+    val notifications: StateFlow<List<AppNotification>> = combine(
+        notificationEvents,
+        _vaccinationReminders,
+        customerProfile
+    ) { events, vaccinations, profile ->
+        val rows = ArrayList<AppNotification>(events.size + vaccinations.size + 1)
+        rows.addAll(events)
+        vaccinations.forEach { vax ->
+            rows.add(
+                AppNotification(
+                    id = "vax_${vax.petName}_${vax.vaccineName}_${vax.dueAtMillis}",
+                    kind = NotificationKind.VACCINATION,
+                    title = if (vax.overdue) "${vax.vaccineName} overdue" else "${vax.vaccineName} due",
+                    detail = "${vax.petName} \u00B7 next due ${vax.dueDateRaw}",
+                    // Anchored at the start of the reminder window so a date that is
+                    // still weeks away does not jump to the top of the list.
+                    sortAt = vax.dueAtMillis - NOTIFICATION_REMINDER_LEAD_MILLIS,
+                    shownAt = vax.dueAtMillis,
+                    isDueDate = true,
+                    target = NotificationTarget.VACCINATIONS
+                )
+            )
+        }
+        carePlanNotification(profile)?.let { rows.add(it) }
+        rows.sortedByDescending { it.sortAt }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /**
+     * Unread = rows that became news after the owner last opened the inbox, and
+     * whose moment has actually arrived. A vaccination due in three weeks is in the
+     * list but does not light the bell until its reminder window opens; without that
+     * guard the badge would never reach zero.
+     */
+    val unreadNotificationCount: StateFlow<Int> = combine(
+        notifications,
+        customerProfile
+    ) { rows, profile ->
+        val now = System.currentTimeMillis()
+        rows.count { it.sortAt > profile.notificationsReadAt && it.sortAt <= now }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    /** Called when the inbox opens: clears the badge everywhere this account is signed in. */
+    fun markNotificationsRead() {
+        viewModelScope.launch { firestoreRepo.markNotificationsRead() }
+    }
+
+    /** Admin replies to a support ticket (needs the support_tickets update rule). */
+    fun adminReplyToSupportTicket(ticketId: String, reply: String, onDone: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            onDone(commerceRepo.replyToSupportTicket(ticketId, reply).isSuccess)
+        }
+    }
+
+    /**
+     * The care-plan expiry row, or null when there is nothing to say: no paid plan,
+     * no expiry date, or an expiry still further away than the reminder window.
+     */
+    private fun carePlanNotification(
+        profile: CustomerProfile,
+        now: Long = System.currentTimeMillis()
+    ): AppNotification? {
+        val plan = profile.carePlan.trim().lowercase()
+        if (plan != "care" && plan != "premium") return null
+        val until = profile.carePlanUntil
+        if (until <= 0L) return null
+        val daysLeft = (until - now) / 86_400_000L
+        if (daysLeft > CARE_PLAN_WINDOW_DAYS) return null
+        val planName = if (plan == "premium") "Premium" else "Care"
+        val dateText = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(until))
+        return AppNotification(
+            id = "care_plan",
+            kind = NotificationKind.CARE_PLAN,
+            title = if (daysLeft < 0) "$planName plan expired" else "$planName plan expires soon",
+            detail = if (daysLeft < 0) "Expired on $dateText \u00B7 renew to keep the benefits"
+            else "Valid until $dateText",
+            sortAt = until - NOTIFICATION_REMINDER_LEAD_MILLIS,
+            shownAt = until,
+            isDueDate = true,
+            target = NotificationTarget.CARE_PLAN
+        )
+    }
 
     // Sale & Adoption feed now mirrors the SAME Firestore market_listings the Market
     // tab uses. The old Room table was local-only: listings posted there were

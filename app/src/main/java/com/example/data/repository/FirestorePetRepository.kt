@@ -12,6 +12,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.petpulse.app.data.model.CustomerProfile
+import com.petpulse.app.data.model.DueVaccination
 import com.petpulse.app.data.model.UserPet
 import com.petpulse.app.data.model.VaccinationRecord
 import com.petpulse.app.data.model.MedicalReport
@@ -26,6 +27,10 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.ConcurrentHashMap
 
 class FirestorePetRepository(private val appContext: Context) {
@@ -311,6 +316,8 @@ class FirestorePetRepository(private val appContext: Context) {
         private const val CERT_MAX_PHOTOS = 3
         private const val CERT_MAX_DIM = 1400
         private const val CERT_PHOTO_BUDGET_BYTES = 180_000
+        // How far ahead a vaccination due date becomes a notification row.
+        private const val VACCINATION_WINDOW_DAYS = 30L
     }
 
     fun getCertificatesForPet(petId: Long): Flow<List<PetCertificate>> = callbackFlow {
@@ -766,11 +773,80 @@ class FirestorePetRepository(private val appContext: Context) {
                     // The 5 km SOS-alert opt-out. The users/{uid} owner-update rule
                     // only pins carePlan / carePlanUntil, so this ordinary profile
                     // field is already allowed - no rules change needed.
-                    "sosRadiusEnabled" to profile.sosRadiusEnabled
+                    "sosRadiusEnabled" to profile.sosRadiusEnabled,
+                    // This write REPLACES the document (no merge), so the inbox's
+                    // read marker has to be carried over explicitly - otherwise every
+                    // profile save would silently reset the bell badge to "unread".
+                    "notificationsReadAt" to profile.notificationsReadAt
                 )
             ).await()
         } catch (e: Exception) {
             Log.e("FirestorePetRepo", "saveCustomerProfile failed", e)
+        }
+    }
+
+    /**
+     * Records that the owner has opened the notification inbox, so the bell badge
+     * drops to zero. A MERGE write on users/{uid} that touches exactly one field:
+     * the owner-update rule only pins carePlan / carePlanUntil, so this passes
+     * without a rules change and cannot disturb the plan fields.
+     *
+     * Silently no-ops when nobody is signed in. Never throws.
+     */
+    suspend fun markNotificationsRead(at: Long = System.currentTimeMillis()) {
+        val currentUid = auth.currentUser?.uid ?: return
+        try {
+            db.collection("users").document(currentUid)
+                .set(mapOf("notificationsReadAt" to at), SetOptions.merge())
+                .await()
+        } catch (e: Exception) {
+            Log.e("FirestorePetRepo", "markNotificationsRead failed", e)
+        }
+    }
+
+    /**
+     * The caller's pets' vaccinations that are overdue or fall inside
+     * [VACCINATION_WINDOW_DAYS]. Read straight from the documents the vaccination
+     * screens already write - users/{uid}/pets/{petId}/vaccinations/{id}, field
+     * nextDueDate (free text, parsed the same way VaccinationReminderWorker does).
+     *
+     * One-shot reads rather than listeners: a due date does not change while the
+     * inbox is open, and this keeps the inbox from opening a listener per pet.
+     * Returns an empty list on any failure - the inbox then simply has no
+     * vaccination rows, it never shows an invented one.
+     */
+    suspend fun loadVaccinationReminders(): List<DueVaccination> {
+        val currentUid = auth.currentUser?.uid ?: return emptyList()
+        return try {
+            val pets = db.collection("users").document(currentUid)
+                .collection("pets").get().await()
+            val today = LocalDate.now()
+            val rows = mutableListOf<DueVaccination>()
+            for (petDoc in pets.documents) {
+                val petName = petDoc.getString("name")?.takeIf { it.isNotBlank() } ?: continue
+                val vaccinations = petDoc.reference.collection("vaccinations").get().await()
+                for (vax in vaccinations.documents) {
+                    if ((vax.getString("status") ?: "") == "Completed") continue
+                    val vaccineName = vax.getString("vaccineName")?.takeIf { it.isNotBlank() } ?: continue
+                    val dueRaw = vax.getString("nextDueDate")?.takeIf { it.isNotBlank() } ?: continue
+                    val dueMillis = com.petpulse.app.data.model.parseLooseDateMillis(dueRaw)
+                    if (dueMillis <= 0L) continue
+                    val due = Instant.ofEpochMilli(dueMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+                    val daysUntil = ChronoUnit.DAYS.between(today, due)
+                    if (daysUntil > VACCINATION_WINDOW_DAYS) continue
+                    rows += DueVaccination(
+                        petName = petName,
+                        vaccineName = vaccineName,
+                        dueDateRaw = dueRaw,
+                        dueAtMillis = dueMillis,
+                        overdue = daysUntil < 0
+                    )
+                }
+            }
+            rows.sortedBy { it.dueAtMillis }
+        } catch (e: Exception) {
+            Log.e("FirestorePetRepo", "loadVaccinationReminders failed", e)
+            emptyList()
         }
     }
 

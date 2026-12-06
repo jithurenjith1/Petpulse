@@ -5,30 +5,44 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.petpulse.app.data.model.AppNotification
+import com.petpulse.app.data.model.NotificationTarget
+import com.petpulse.app.data.model.notificationIcon
+import com.petpulse.app.data.model.notificationTimeLabel
 
 /**
  * The inbox behind the bell.
  *
- * Shows the alerts that would otherwise only exist in the phone's notification
- * tray. Deliberately fed from the data the app already has: no new collection,
- * nothing invented. Orders and bookings get their own rows later.
+ * One merged list, newest first, fed entirely by data the app already reads:
+ * lost pet alerts, order status, booking status, support replies, vaccination due
+ * dates and the care plan expiry. There is no notifications collection - see
+ * PetViewModel.notifications for how each row is derived.
+ *
+ * [onOpen] is called with the row's target; MainActivity turns that into the right
+ * screen. [onScreenOpened] fires once when the inbox is shown, which is when the
+ * read marker is stamped and the badge clears.
  */
 @Composable
 fun NotificationsScreen(
-    alerts: List<LostPetAlertItem> = emptyList(),
+    notifications: List<AppNotification> = emptyList(),
     onBack: () -> Unit = {},
-    onOpenAlerts: () -> Unit = {}
+    onOpen: (NotificationTarget) -> Unit = {},
+    onScreenOpened: () -> Unit = {}
 ) {
+    LaunchedEffect(Unit) { onScreenOpened() }
+
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Surface(color = Color(0xFFC02A18)) {
             Row(
@@ -47,7 +61,7 @@ fun NotificationsScreen(
             }
         }
 
-        if (alerts.isEmpty()) {
+        if (notifications.isEmpty()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -63,9 +77,10 @@ fun NotificationsScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Lost pet alerts and order updates land here.",
+                    "Lost pet alerts, order and booking updates, support replies, vaccination reminders and plan expiry all land here.",
                     fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(18.dp))
                 Surface(
@@ -79,7 +94,7 @@ fun NotificationsScreen(
                         color = Color.White,
                         modifier = Modifier
                             .padding(horizontal = 20.dp, vertical = 11.dp)
-                            .clickable { onOpenAlerts() }
+                            .clickable { onOpen(NotificationTarget.LOST_PET_ALERTS) }
                     )
                 }
             }
@@ -90,45 +105,60 @@ fun NotificationsScreen(
             ) {
                 item {
                     Text(
-                        alerts.size.toString() + " lost pet alerts nearby",
+                        notifications.size.toString() + if (notifications.size == 1) " update" else " updates",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                items(alerts) { alert ->
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 1.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("\uD83D\uDC3E", fontSize = 20.sp)
-                            Spacer(Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    alert.petName.ifBlank { "Lost pet" },
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    listOf(alert.species, alert.breed, alert.date)
-                                        .filter { it.isNotBlank() }
-                                        .joinToString(" \u00B7 "),
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            if (alert.priority) Text("\u2B50", fontSize = 13.sp)
-                        }
-                    }
+                items(notifications, key = { it.id }) { row ->
+                    NotificationRow(row = row, onClick = { onOpen(row.target) })
                 }
             }
+        }
+    }
+}
+
+/** icon | title + one-line detail | relative time. The whole card is the tap target. */
+@Composable
+private fun NotificationRow(row: AppNotification, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(notificationIcon(row.kind), fontSize = 20.sp)
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    row.title,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (row.detail.isNotBlank()) {
+                    Text(
+                        row.detail,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                notificationTimeLabel(row.shownAt, row.isDueDate),
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

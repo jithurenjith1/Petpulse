@@ -34,6 +34,7 @@ import com.petpulse.app.ui.components.PetAppBottomBar
 import com.petpulse.app.data.AppDataStatus
 import com.petpulse.app.ui.components.SessionExpiredDialog
 import com.petpulse.app.data.model.EscrowOrder
+import com.petpulse.app.data.model.NotificationTarget
 import com.petpulse.app.ui.screens.OrderPlacedSuccess
 import com.petpulse.app.ui.screens.WagmiyaHubScreen
 import com.petpulse.app.ui.screens.WagmiyaHubItem
@@ -179,6 +180,10 @@ fun WagmiyaApp(viewModel: PetViewModel, authViewModel: AuthViewModel? = null) {
     val boardingSitters by viewModel.boardingSitters.collectAsStateWithLifecycle()
     val lostAlerts by viewModel.lostPetAlerts.collectAsStateWithLifecycle()
     val lostAlertsUiState by viewModel.lostPetAlertsUiState.collectAsStateWithLifecycle()
+    // Rows in the merged notification inbox, and how many of them the owner has not
+    // seen yet - the bell badge counts this.
+    val notifications by viewModel.notifications.collectAsStateWithLifecycle()
+    val unreadNotifications by viewModel.unreadNotificationCount.collectAsStateWithLifecycle()
     val petListings by viewModel.petListings.collectAsStateWithLifecycle()
 val gpsTrackers by viewModel.gpsTrackers.collectAsStateWithLifecycle()
 val adminSupportTickets by viewModel.supportTickets.collectAsStateWithLifecycle()
@@ -283,6 +288,9 @@ val appCtx = LocalContext.current
     // Set the moment an order is created; drives the full-screen confirmation.
     var placedOrder by remember { mutableStateOf<EscrowOrder?>(null) }
     var showMyOrdersScreen by remember { mutableStateOf(false) }
+    // Which tab My Orders opens on: 0 = Orders, 1 = Bookings. The inbox sets it
+    // before opening the screen so a booking row lands on the booking tab.
+    var myOrdersInitialTab by remember { mutableStateOf(0) }
     var showListPetModal by remember { mutableStateOf(false) }
     var selectedDoctorForBooking by remember { mutableStateOf<VerifiedDoctor?>(null) }
     var showTrainerRequestModal by remember { mutableStateOf(false) }
@@ -299,6 +307,7 @@ val appCtx = LocalContext.current
                 onCartClick = { showCartModal = true },
                 onSosClick = { showSosScreen = true },
                 onBellClick = { showNotificationsScreen = true },
+                notificationCount = unreadNotifications,
                 onLoginClick = { showLoginDialog = true },
                 onProfileClick = { showProfileSettingsScreen = true },
                 darkTheme = darkTheme,
@@ -626,12 +635,33 @@ val appCtx = LocalContext.current
 
     if (showNotificationsScreen) {
         NotificationsScreen(
-            alerts = (viewModel.lostPetAlertsUiState.collectAsStateWithLifecycle().value
-                as? LostPetUiState.Success)?.alerts ?: emptyList(),
+            notifications = notifications,
             onBack = { showNotificationsScreen = false },
-            onOpenAlerts = {
+            onScreenOpened = {
+                // Stamp the read marker (clears the badge) and pull the two
+                // date-driven rows, which are read once rather than listened to.
+                viewModel.markNotificationsRead()
+                viewModel.refreshNotificationReminders()
+            },
+            onOpen = { target ->
                 showNotificationsScreen = false
-                showLostPetAlertsScreen = true
+                when (target) {
+                    NotificationTarget.LOST_PET_ALERTS -> showLostPetAlertsScreen = true
+                    NotificationTarget.MY_ORDERS -> {
+                        myOrdersInitialTab = 0
+                        showMyOrdersScreen = true
+                    }
+                    NotificationTarget.MY_BOOKINGS -> {
+                        myOrdersInitialTab = 1
+                        showMyOrdersScreen = true
+                    }
+                    NotificationTarget.SUPPORT -> {
+                        viewModel.setPartnerSubTab(PartnerSubTab.SUPPORT)
+                        viewModel.setMainTab(MainNavTab.PARTNERS_SERVICES)
+                    }
+                    NotificationTarget.VACCINATIONS -> showVaccinationRemindersScreen = true
+                    NotificationTarget.CARE_PLAN -> showSubscriptionScreen = true
+                }
             }
         )
         return
@@ -789,6 +819,7 @@ val appCtx = LocalContext.current
         MyOrdersScreen(
             orders = myOrders,
             bookings = myBookings,
+            initialTab = myOrdersInitialTab,
             dealerReviews = reviews,
             onSubmitDealerReview = { name, rating, text, orderId ->
                 viewModel.submitDealerReview(name, rating, text, orderId)
@@ -848,6 +879,15 @@ val appCtx = LocalContext.current
             supportTickets = adminSupportTickets,
             rescueReports = adminRescueReports,
             onDeleteSupportTicket = { id -> viewModel.adminDeleteSupportTicket(id) },
+            onReplySupportTicket = { id, reply ->
+                viewModel.adminReplyToSupportTicket(id, reply) { ok ->
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            if (ok) "Reply sent" else "Could not send the reply - check the support_tickets update rule"
+                        )
+                    }
+                }
+            },
             onDeleteRescueReport = { id -> viewModel.adminDeleteRescueReport(id) },
             partnerApplications = adminPartnerApplications,
             onDeletePartnerApplication = { id -> viewModel.adminDeletePartnerApplication(id) },

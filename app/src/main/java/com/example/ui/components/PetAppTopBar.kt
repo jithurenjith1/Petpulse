@@ -170,21 +170,27 @@ fun PetAppTopBar(
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
                     ) {
-                        Box(contentAlignment = Alignment.TopEnd) {
+                        BadgedBox(
+                            badge = {
+                                // The count, not just a dot: the inbox now carries six
+                                // kinds of update, so "how many" is the useful signal.
+                                if (notificationCount > 0) {
+                                    Badge(
+                                        containerColor = Color(0xFFC0392B),
+                                        contentColor = Color.White
+                                    ) {
+                                        Text(if (notificationCount > 9) "9+" else "$notificationCount")
+                                    }
+                                }
+                            }
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notifications",
+                                contentDescription = if (notificationCount > 0)
+                                    "Notifications, $notificationCount unread" else "Notifications",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
-                            if (notificationCount > 0) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(0xFFC0392B))
-                                )
-                            }
                         }
                     }
 

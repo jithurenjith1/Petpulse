@@ -924,12 +924,50 @@ class FirestoreCommerceRepository(private val appContext: Context) {
             details = getString("details") ?: "",
             contact = getString("contact") ?: "",
             createdAt = getLong("createdAt") ?: 0L,
-            status = getString("status") ?: "New"
+            status = getString("status") ?: "New",
+            ownerId = getString("ownerId") ?: "",
+            adminReply = getString("adminReply") ?: "",
+            adminReplyAt = getLong("adminReplyAt") ?: 0L
         )
     } catch (e: Exception) {
         Log.e("FsCommerce", "Skipping malformed support ticket {id}", e)
         null
     }
+
+    /**
+     * Live tickets the signed-in user filed themselves (for the notification inbox).
+     *
+     * Reads support_tickets where ownerId == uid. Until the rules change in
+     * firestore.rules ships, this listener is denied (read is admin-only today), so
+     * it reports the denial and emits an empty list - the inbox simply has no
+     * support rows. Tickets filed before ownerId existed have no owner and stay
+     * admin-only, which is intentional.
+     */
+    fun observeMySupportTickets(): Flow<List<SupportTicket>> = callbackFlow {
+        val uid = auth.currentUser?.uid
+        if (uid == null) {
+            trySend(emptyList())
+            awaitClose { }
+            return@callbackFlow
+        }
+        val sub = db.collection("support_tickets")
+            .whereEqualTo("ownerId", uid)
+            .limit(LISTEN_LIMIT)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    AppDataStatus.report(err)
+                    Log.e("FsCommerce", "my support tickets listen failed", err)
+                    return@addSnapshotListener
+                }
+                trySend(
+                    snap?.documents
+                        ?.mapNotNull { it.toSupportTicket() }
+                        ?.sortedByDescending { it.createdAt }
+                        ?: emptyList()
+                )
+            }
+        awaitClose { sub.remove() }
+    }.trackLoading("mySupportTickets")
 
     suspend fun submitSupportTicket(t: SupportTicket): Result<Unit> {
         val user = auth.currentUser ?: return Result.failure(IllegalStateException("NOT_SIGNED_IN"))
@@ -941,7 +979,34 @@ class FirestoreCommerceRepository(private val appContext: Context) {
                     "details" to t.details,
                     "contact" to t.contact,
                     "createdAt" to System.currentTimeMillis(),
-                    "status" to "New"
+                    "status" to "New",
+                    // The owner's uid. Without it firestore.rules cannot tell whose
+                    // ticket this is (`contact` is free text), so the owner could
+                    // never read the reply. Written on every new ticket from now on.
+                    "ownerId" to user.uid
+                )
+            ).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Admin answers a ticket. Writes only the reply fields plus the status, so the
+     * admin cannot silently rewrite what the user submitted. Needs the matching
+     * support_tickets update rule (see the firestore.rules diff) - today
+     * `allow update: if false` blocks this entirely.
+     */
+    suspend fun replyToSupportTicket(ticketId: String, reply: String): Result<Unit> {
+        val text = reply.trim()
+        if (ticketId.isBlank() || text.isEmpty()) return Result.failure(IllegalArgumentException("EMPTY_REPLY"))
+        return try {
+            db.collection("support_tickets").document(ticketId).update(
+                mapOf(
+                    "adminReply" to text,
+                    "adminReplyAt" to System.currentTimeMillis(),
+                    "status" to "Answered"
                 )
             ).await()
             Result.success(Unit)

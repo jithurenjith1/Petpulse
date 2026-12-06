@@ -186,7 +186,14 @@ data class CustomerProfile(
     // so existing users keep receiving nearby alerts; when false the sender
     // skips this user's device. Defaulted so Firestore toObject() keeps working
     // for documents that predate this field.
-    val sosRadiusEnabled: Boolean = true
+    val sosRadiusEnabled: Boolean = true,
+    // When the owner last opened the notification inbox (epoch millis, 0 = never).
+    // The bell badge counts the inbox rows newer than this. It lives on the
+    // existing profile document, so the inbox still needs no collection of its
+    // own; the users/{uid} owner-update rule pins only carePlan / carePlanUntil,
+    // so writing this field is already allowed. Defaulted so toObject() keeps
+    // working for documents that predate it.
+    val notificationsReadAt: Long = 0L
 )
 
 data class SpeciesCategory(

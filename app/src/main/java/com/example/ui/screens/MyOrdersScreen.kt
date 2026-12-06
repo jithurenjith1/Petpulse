@@ -102,10 +102,13 @@ fun MyOrdersScreen(
     onDeleteOrders: (List<String>) -> Unit = {},
     onDeleteBookings: (List<String>) -> Unit = {},
     onBuyAgain: (AdminOrder) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    initialTab: Int = 0
 ) {
     val context = LocalContext.current
-    var selectedTab by remember { mutableStateOf(0) } // 0 = Orders, 1 = Bookings
+    // 0 = Orders, 1 = Bookings. [initialTab] lets the notification inbox open the
+    // tab the tapped row belongs to instead of always landing on Orders.
+    var selectedTab by remember { mutableStateOf(initialTab.coerceIn(0, 1)) }
     var pendingDeleteOrder by remember { mutableStateOf<AdminOrder?>(null) }
     var pendingDeleteBooking by remember { mutableStateOf<ServiceBooking?>(null) }
     // Order awaiting the customer's cancel confirmation (hoisted above the
