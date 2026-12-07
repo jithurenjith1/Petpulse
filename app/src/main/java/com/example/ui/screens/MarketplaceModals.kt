@@ -43,6 +43,7 @@ import kotlinx.coroutines.launch
 import coil.compose.AsyncImage
 import com.petpulse.app.data.model.*
 import com.petpulse.app.ui.theme.*
+import com.petpulse.app.util.Pricing
 
 // ================= 1. SLIDE-OUT CART MODAL / SHEET =================
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,14 +60,12 @@ fun SlideOutCartModal(
     onProceedToEscrowCheckout: () -> Unit,
     planKey: String = ""
 ) {
-    val subtotal = cartItems.sumOf { it.priceInr * it.quantity }
+    val subtotal = Pricing.subtotalInr(cartItems)
     val plan = planKey.trim().lowercase()
-    val discountPercent = when (plan) {
-        "premium" -> 15
-        "care" -> 10
-        else -> 0
-    }
-    val discountAmount = subtotal * discountPercent / 100.0
+    // Same rules the order is placed with (see Pricing / PricingTest): the percent
+    // shown in the discount line can no longer drift from the percent charged.
+    val discountPercent = Pricing.discountPercent(planKey)
+    val discountAmount = Pricing.discountInr(subtotal, planKey)
     // Honest per-plan delivery: Premium is always free; Care is free only above
     // ₹500; Basic/unknown pays the standard ₹40. Express adds ₹50 on top.
     val freeThreshold = 500.0
@@ -76,7 +75,7 @@ fun SlideOutCartModal(
         else -> 40.0
     }
     val deliveryFee = if (subtotal == 0.0) 0.0 else baseFee + if (isExpress) 50.0 else 0.0
-    val total = subtotal - discountAmount + deliveryFee
+    val total = Pricing.totalInr(subtotal, deliveryFee, discountAmount)
     val planDisplayName = when (plan) {
         "premium" -> stringResource(R.string.modals_plan_name_premium)
         "care" -> stringResource(R.string.modals_plan_name_care)
@@ -529,14 +528,11 @@ fun SecureEscrowCheckoutModal(
     val coverPetName = if (petName.isBlank()) stringResource(R.string.modals_cover_generic_pet) else petName
 
     val hasMedicinesWithRx = cartItems.any { it.prescriptionRequired }
-    val subtotal = cartItems.sumOf { it.priceInr * it.quantity }
+    val subtotal = Pricing.subtotalInr(cartItems)
     val plan = planKey.trim().lowercase()
-    val discountPercent = when (plan) {
-        "premium" -> 15
-        "care" -> 10
-        else -> 0
-    }
-    val discountAmount = subtotal * discountPercent / 100.0
+    // Same rules the order is placed with (see Pricing / PricingTest).
+    val discountPercent = Pricing.discountPercent(planKey)
+    val discountAmount = Pricing.discountInr(subtotal, planKey)
     // Honest per-plan delivery: Premium is always free; Care is free only above
     // ₹500; Basic/unknown pays the standard ₹40. Express adds ₹50 on top.
     val deliveryFee = when {
@@ -544,7 +540,7 @@ fun SecureEscrowCheckoutModal(
         plan == "care" && subtotal > 500.0 -> if (isExpress) 50.0 else 0.0
         else -> if (isExpress) 40.0 + 50.0 else 40.0
     }
-    val total = subtotal - discountAmount + deliveryFee
+    val total = Pricing.totalInr(subtotal, deliveryFee, discountAmount)
     val planDisplayName = when (plan) {
         "premium" -> stringResource(R.string.modals_plan_name_premium)
         "care" -> stringResource(R.string.modals_plan_name_care)

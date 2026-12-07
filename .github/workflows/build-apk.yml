@@ -55,10 +55,14 @@ jobs:
           echo "All required dependencies present."
 
       - name: Run the unit tests
-        # Only the project's own test class, so the example/Robolectric tests that came
+        # Only the project's own test classes, so the example/Robolectric tests that came
         # with the template cannot fail the build. assembleDebug does not run tests, so
         # this step is what actually gates a logic regression.
-        run: ./gradlew testDebugUnitTest --tests "com.example.WagmiyaPhoneMaskTest" --no-daemon
+        run: >-
+          ./gradlew testDebugUnitTest
+          --tests "com.example.WagmiyaPhoneMaskTest"
+          --tests "com.example.PricingTest"
+          --no-daemon
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon

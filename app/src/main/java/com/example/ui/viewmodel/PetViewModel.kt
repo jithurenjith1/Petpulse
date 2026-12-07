@@ -10,6 +10,7 @@ import com.petpulse.app.data.repository.MarketplaceRepository
 import com.petpulse.app.data.repository.PetRepository
 import com.petpulse.app.data.repository.FirestorePetRepository
 import com.petpulse.app.data.repository.PartialAccountDeletionException
+import com.petpulse.app.util.Pricing
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.analytics.FirebaseAnalytics
 import kotlinx.coroutines.flow.*
@@ -1271,13 +1272,6 @@ class PetViewModel(application: Application) : AndroidViewModel(application) {
         return if (express) baseFee + 50.0 else baseFee
     }
 
-    /** Plan discount percent actually applied to marketplace orders (0 / 10 / 15). */
-    private fun planDiscountPercent(): Int = when (_customerProfile.value.carePlan.trim().lowercase()) {
-        "premium" -> 15
-        "care" -> 10
-        else -> 0
-    }
-
     // Duplicate-submit guard for checkout / booking confirms. True while an
     // order or booking write is in flight; the confirm buttons read this to
     // disable themselves and ignore further taps. Cleared in a finally block.
@@ -1298,12 +1292,13 @@ class PetViewModel(application: Application) : AndroidViewModel(application) {
         onSaved: (saved: Boolean, needsSignIn: Boolean) -> Unit = { _, _ -> }
     ): EscrowOrder {
         val items = _cartItems.value
-        val subtotal = items.sumOf { it.priceInr * it.quantity }
+        val subtotal = Pricing.subtotalInr(items)
         val deliveryFee = calculateDeliveryFee(subtotal, city, _isExpressDelivery.value)
         // The plan discount is applied for real: Care 10%, Premium 15%, otherwise 0%.
-        val discountPercent = planDiscountPercent()
-        val discountAmount = subtotal * discountPercent / 100.0
-        val total = subtotal - discountAmount + deliveryFee
+        // The rules themselves live in Pricing (and are covered by PricingTest), so the
+        // cart sheet, the checkout dialog and this order cannot disagree.
+        val discountAmount = Pricing.discountInr(subtotal, _customerProfile.value.carePlan)
+        val total = Pricing.totalInr(subtotal, deliveryFee, discountAmount)
         val orderNum = (10000..99999).random()
 
         val newOrder = EscrowOrder(

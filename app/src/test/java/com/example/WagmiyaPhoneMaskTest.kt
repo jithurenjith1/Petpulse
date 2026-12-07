@@ -12,9 +12,9 @@ import org.junit.Test
  * number to the public, which is exactly the class of bug this project has already
  * had once.
  *
- * Kept deliberately small. Money paths (cart total, discount, commission) are not
- * tested yet because that arithmetic lives inside PetViewModel and cannot be reached
- * without an Android runtime - extracting it into pure functions is the next step.
+ * Kept deliberately small. Money paths (cart total, plan discount) now live in
+ * com.petpulse.app.util.Pricing and are covered by PricingTest; commission arithmetic
+ * in the admin panel is still untested.
  */
 class WagmiyaPhoneMaskTest {
 
