@@ -1855,7 +1855,10 @@ private fun AdminOrderCard(
                                 "Order #" + order.orderNumber + "\n" +
                                 "Customer: " + order.customerName + " - " + order.customerPhone + "\n" +
                                 "Address: " + order.address + ", " + order.city + "\n" +
-                                "Items: " + order.items.sumOf { it.quantity } + " - Rs " + order.totalInr.toInt() + " (collect COD)\n" +
+                                "Items:\n" + order.items.joinToString("\n") {
+                                    "  " + it.quantity + " x " + it.name + " - Rs " + (it.priceInr * it.quantity).toInt()
+                                } + "\n" +
+                                "Total: Rs " + order.totalInr.toInt() + " (collect COD)\n" +
                                 "Please deliver and reply DONE."
                             context.startActivity(
                                 android.content.Intent(
