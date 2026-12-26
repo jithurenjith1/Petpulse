@@ -614,7 +614,19 @@ val appCtx = LocalContext.current
                                 WagmiyaHubItem.SETTINGS -> showProfileSettingsScreen = true
                             }
                         },
-                        onContactSupport = { showProfileSettingsScreen = true }
+                        // The card says "Message us on WhatsApp", so it must open
+                        // WhatsApp. It used to open the profile settings screen.
+                        onContactSupport = {
+                            try {
+                                val url = "https://wa.me/919526632311?text=" +
+                                    java.net.URLEncoder.encode("Hi Wagmiya, I need help with the app.", "UTF-8")
+                                startActivity(
+                                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                )
+                            } catch (e: Exception) {
+                                android.util.Log.e("Wagmiya/Main", "whatsapp open failed", e)
+                            }
+                        }
                     )
                 }
             }
