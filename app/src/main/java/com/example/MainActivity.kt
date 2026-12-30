@@ -620,7 +620,7 @@ val appCtx = LocalContext.current
                             try {
                                 val url = "https://wa.me/919526632311?text=" +
                                     java.net.URLEncoder.encode("Hi Wagmiya, I need help with the app.", "UTF-8")
-                                startActivity(
+                                appCtx.startActivity(
                                     android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
                                 )
                             } catch (e: Exception) {
